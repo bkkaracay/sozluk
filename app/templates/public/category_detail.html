@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ category.kategori_adi }} | {{ t('brand_title') }}{% endblock %}
+
+{% block subheader %}
+{% with hero_mode=False, search_query='', selected_dil_id=None %}
+    {% include "partials/search_strip.html" %}
+{% endwith %}
+{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h1 class="section-title">{{ category.kategori_adi }}</h1>
+        {% if category.aciklama %}
+        <p class="section-subtitle">{{ category.aciklama }}</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if words %}
+<div class="adw-boxed-list">
+    {% for w in words %}
+        {% include "partials/word_card.html" %}
+    {% endfor %}
+</div>
+{% else %}
+<div class="adw-card" style="text-align:center;padding:2rem;">
+    <p style="margin:0;color:var(--adw-text-secondary);">{{ t('no_results') }}</p>
+</div>
+{% endif %}
+{% endblock %}

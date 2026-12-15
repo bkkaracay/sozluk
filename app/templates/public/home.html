@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ t('brand_title') }} — {{ t('hero_title') }}{% endblock %}
+
+{% block subheader %}
+{% with hero_mode=True, search_query='', selected_dil_id=None %}
+    {% include "partials/search_strip.html" %}
+{% endwith %}
+{% endblock %}
+
+{% block content %}
+<!-- Word of the Day (GununKelimesi + GununKelimesiCevirileri) -->
+{% if wotd_list %}
+<section class="adw-pref-group">
+    <div class="section-header">
+        <div>
+            <h2 class="section-title">{{ t('wotd_title') }}</h2>
+            <p class="section-subtitle">{{ t('wotd_subtitle') }}</p>
+        </div>
+    </div>
+
+    <div class="adw-boxed-list">
+        {% for item in wotd_list %}
+        <a class="adw-list-row" href="{{ url_for('public.word_detail', kelime_id=item.kelime_id) }}">
+            <div class="adw-row-main">
+                <div class="adw-row-title-line">
+                    <span class="adw-row-title">{{ item.kelime_metni }}</span>
+                    {% if item.okunus_ipa %}
+                    <span class="badge badge-ipa">{{ item.okunus_ipa }}</span>
+                    {% endif %}
+                    <span class="badge badge-blue">{{ item.dil_adi }} ({{ item.dil_kodu }})</span>
+                    {% if item.ilk_tur_adi %}
+                    <span class="badge">{{ item.ilk_tur_adi }}</span>
+                    {% endif %}
+                </div>
+                {% if item.ilk_anlam %}
+                <p class="adw-row-subtitle">{{ item.ilk_anlam }}</p>
+                {% endif %}
+                {% if item.editor_notu %}
+                <div class="wotd-note">{{ item.editor_notu }}</div>
+                {% endif %}
+            </div>
+            <div class="adw-row-suffix">
+                <span>{{ t('explore_word') }}</span>
+                <span class="adw-chevron" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"/>
+                    </svg>
+                </span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Browse by Categories (Kategoriler + KategoriCevirileri) -->
+<section class="adw-pref-group">
+    <div class="section-header">
+        <div>
+            <h2 class="section-title">{{ t('categories_title') }}</h2>
+            <p class="section-subtitle">{{ t('categories_subtitle') }}</p>
+        </div>
+        <a class="btn btn-sm" href="{{ url_for('public.categories_index') }}">{{ t('nav_categories') }}</a>
+    </div>
+
+    <div class="adw-boxed-list">
+        {% for cat in categories %}
+        <a class="adw-list-row" href="{{ url_for('public.category_detail', kategori_kodu=cat.kategori_kodu) }}">
+            <div class="adw-row-main">
+                <div class="adw-row-title-line">
+                    <span class="adw-row-title">{{ cat.kategori_adi }}</span>
+                    <span class="badge">{{ cat.kategori_kodu }}</span>
+                </div>
+                {% if cat.aciklama %}
+                <p class="adw-row-subtitle">{{ cat.aciklama }}</p>
+                {% endif %}
+            </div>
+            <div class="adw-row-suffix">
+                <span>{{ cat.anlam_sayisi }} {{ t('word_count_suffix') }}</span>
+                <span class="adw-chevron" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"/>
+                    </svg>
+                </span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Featured Dictionary Entries -->
+<section class="adw-pref-group" style="margin-bottom:0;">
+    <div class="section-header">
+        <h2 class="section-title">{{ t('featured_words_title') }}</h2>
+        <a class="btn btn-sm" href="{{ url_for('public.search') }}">Tüm Sözlük</a>
+    </div>
+    <div class="adw-boxed-list">
+        {% for w in featured_words %}
+            {% include "partials/word_card.html" %}
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

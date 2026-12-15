@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_categories') }} | {{ t('brand_title') }}{% endblock %}
+
+{% block subheader %}
+{% with hero_mode=False, search_query='', selected_dil_id=None %}
+    {% include "partials/search_strip.html" %}
+{% endwith %}
+{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h1 class="section-title">{{ t('categories_title') }}</h1>
+        <p class="section-subtitle">{{ t('categories_subtitle') }}</p>
+    </div>
+</div>
+
+<div class="adw-boxed-list">
+    {% for cat in categories %}
+    <a class="adw-list-row" href="{{ url_for('public.category_detail', kategori_kodu=cat.kategori_kodu) }}">
+        <div class="adw-row-main">
+            <div class="adw-row-title-line">
+                <span class="adw-row-title">{{ cat.kategori_adi }}</span>
+                <span class="badge badge-blue">{{ cat.kategori_kodu }}</span>
+            </div>
+            {% if cat.aciklama %}
+            <p class="adw-row-subtitle">{{ cat.aciklama }}</p>
+            {% endif %}
+        </div>
+        <div class="adw-row-suffix">
+            <span>{{ cat.kelime_sayisi }} kelime · {{ cat.anlam_sayisi }} {{ t('word_count_suffix') }}</span>
+            <span class="adw-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"/>
+                </svg>
+            </span>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

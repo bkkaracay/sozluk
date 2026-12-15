@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{% if q %}{{ q }} — {% endif %}{{ t('search_btn') }} | {{ t('brand_title') }}{% endblock %}
+
+{% block subheader %}
+{% with hero_mode=False, search_query=q, selected_dil_id=selected_dil_id, selected_hedef_dil_id=selected_hedef_dil_id %}
+    {% include "partials/search_strip.html" %}
+{% endwith %}
+{% endblock %}
+
+{% block content %}
+<div class="adw-card" style="margin-bottom:1.4rem;padding:0.95rem 1.2rem;">
+    <form method="get" action="{{ url_for('public.search') }}" style="display:flex;align-items:flex-end;gap:0.75rem;flex-wrap:wrap;">
+        <input type="hidden" name="q" value="{{ q }}">
+        <div style="flex:1;min-width:145px;">
+            <label class="form-label">{{ t('source_lang') }}</label>
+            <select name="dil_id" class="form-control">
+                <option value="">{{ t('all_languages') }}</option>
+                {% for lang in languages %}
+                <option value="{{ lang.dil_id }}" {% if selected_dil_id == lang.dil_id %}selected{% endif %}>
+                    {{ lang.dil_adi }} ({{ lang.dil_kodu }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div style="flex:1;min-width:145px;">
+            <label class="form-label">Hedef Dil</label>
+            <select name="hedef_dil_id" class="form-control">
+                {% for lang in languages %}
+                <option value="{{ lang.dil_id }}" {% if selected_hedef_dil_id == lang.dil_id %}selected{% endif %}>
+                    {{ lang.dil_adi }} ({{ lang.dil_kodu }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div style="flex:1;min-width:140px;">
+            <label class="form-label">Sözcük Türü</label>
+            <select name="tur_id" class="form-control">
+                <option value="">Tümü</option>
+                {% for pos in parts_of_speech %}
+                <option value="{{ pos.tur_id }}" {% if selected_tur_id == pos.tur_id %}selected{% endif %}>
+                    {{ pos.tur_adi }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div style="flex:1;min-width:140px;">
+            <label class="form-label">Kategori</label>
+            <select name="kategori_id" class="form-control">
+                <option value="">Tümü</option>
+                {% for cat in categories %}
+                <option value="{{ cat.kategori_id }}" {% if selected_kategori_id == cat.kategori_id %}selected{% endif %}>
+                    {{ cat.kategori_adi }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div style="display:flex;gap:0.45rem;">
+            <button type="submit" class="btn btn-primary">Filtrele</button>
+            <a class="btn" href="{{ url_for('public.search') }}">Sıfırla</a>
+        </div>
+    </form>
+</div>
+
+<div class="section-header">
+    <h1 class="section-title">
+        {% if q %}“{{ q }}” için arama sonuçları{% else %}Sözlük Kayıtları{% endif %}
+        <span class="badge" style="margin-left:0.4rem;">{{ results|length }}</span>
+    </h1>
+</div>
+
+{% if results %}
+<div class="adw-boxed-list">
+    {% for w in results %}
+        {% include "partials/word_card.html" %}
+    {% endfor %}
+</div>
+{% else %}
+<div class="adw-card" style="text-align:center;padding:2.4rem 1.5rem;">
+    <h3 style="margin-bottom:0.4rem;">{{ t('no_results') }}</h3>
+    <p style="color:var(--adw-text-secondary);margin-bottom:1.1rem;">
+        Farklı bir yazım biçimi deneyebilir veya filtreleri temizleyebilirsiniz.
+    </p>
+    <a class="btn btn-primary" href="{{ url_for('workspace.dashboard', tab='oneriler', oneri_kelime=q) }}">
+        + {{ t('suggest_missing_cta') }}
+    </a>
+</div>
+{% endif %}
+{% endblock %}

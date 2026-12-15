@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" width="320" height="220">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#99c1f1"/>
+      <stop offset="100%" stop-color="#dceafe"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="220" fill="url(#sky)"/>
+  <rect x="28" y="38" width="66" height="150" rx="4" fill="#62a0ea" opacity="0.55"/>
+  <rect x="230" y="56" width="60" height="132" rx="4" fill="#62a0ea" opacity="0.45"/>
+  <polygon points="160,34 68,80 252,80" fill="#f6f5f4" stroke="#c0bfbc" stroke-width="2"/>
+  <rect x="76" y="80" width="168" height="16" rx="2" fill="#deddda"/>
+  <rect x="128" y="62" width="64" height="14" rx="3" fill="#3584e4"/>
+  <text x="160" y="73" font-family="sans-serif" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">BANK</text>
+  <rect x="86" y="96" width="148" height="82" fill="#e8e7e4"/>
+  <rect x="96" y="96" width="16" height="82" fill="#ffffff" stroke="#d5d3cf"/>
+  <rect x="128" y="96" width="16" height="82" fill="#ffffff" stroke="#d5d3cf"/>
+  <rect x="176" y="96" width="16" height="82" fill="#ffffff" stroke="#d5d3cf"/>
+  <rect x="208" y="96" width="16" height="82" fill="#ffffff" stroke="#d5d3cf"/>
+  <rect x="148" y="128" width="24" height="50" rx="3" fill="#1c71d8"/>
+  <rect x="64" y="178" width="192" height="12" rx="2" fill="#c0bfbc"/>
+  <rect x="0" y="190" width="320" height="30" fill="#5e5c64"/>
+  <circle cx="52" cy="172" r="18" fill="#2ec27e"/>
+  <circle cx="268" cy="172" r="16" fill="#26a269"/>
+</svg>

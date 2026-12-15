@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Kelime Yönetimi — {{ t('nav_editor') }}{% endblock %}
+
+{% block content %}
+{% include "partials/editor_nav.html" %}
+
+<!-- Create Word Group -->
+<section class="adw-pref-group">
+    <div class="section-header">
+        <h2 class="section-title">Yeni Kelime Kaydı Ekle</h2>
+    </div>
+    <div class="adw-card">
+        <form method="post" action="{{ url_for('editor.create_word') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-row">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Dil</label>
+                    <select name="dil_id" class="form-control" required>
+                        {% for lang in languages %}
+                        <option value="{{ lang.dil_id }}">{{ lang.dil_adi }} ({{ lang.dil_kodu }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Kelime Metni</label>
+                    <input type="text" name="kelime_metni" class="form-control" placeholder="Kelime..." required>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">IPA Okunuş</label>
+                    <input type="text" name="okunus_ipa" class="form-control" placeholder="/bæŋk/">
+                </div>
+            </div>
+            <div style="margin-top:0.85rem;">
+                <button type="submit" class="btn btn-primary">Oluştur ve Stüdyoda Aç</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Filter & Words Boxed List -->
+<section>
+    <div class="section-header">
+        <h2 class="section-title">Sözlük Maddeleri ({{ words|length }})</h2>
+    </div>
+
+    <div class="adw-card" style="margin-bottom:1rem;padding:0.9rem 1.15rem;">
+        <form method="get" action="{{ url_for('editor.words_list') }}" style="display:flex;align-items:flex-end;gap:0.75rem;flex-wrap:wrap;">
+            <div style="flex:2;min-width:180px;">
+                <label class="form-label">Kelime Filtresi</label>
+                <input type="text" name="q" class="form-control" value="{{ q }}" placeholder="Kelime ara...">
+            </div>
+            <div style="flex:1;min-width:150px;">
+                <label class="form-label">Dil</label>
+                <select name="dil_id" class="form-control">
+                    <option value="">{{ t('all_languages') }}</option>
+                    {% for lang in languages %}
+                    <option value="{{ lang.dil_id }}" {% if selected_dil_id == lang.dil_id %}selected{% endif %}>
+                        {{ lang.dil_adi }} ({{ lang.dil_kodu }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="display:flex;gap:0.45rem;">
+                <button type="submit" class="btn btn-primary">Listele</button>
+                <a class="btn" href="{{ url_for('editor.words_list') }}">Temizle</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="adw-boxed-list">
+        {% for w in words %}
+        <div class="adw-list-row">
+            <div class="adw-row-main">
+                <div class="adw-row-title-line">
+                    <a class="adw-row-title" href="{{ url_for('editor.word_studio', kelime_id=w.kelime_id) }}">
+                        {{ w.kelime_metni }}
+                    </a>
+                    {% if w.okunus_ipa %}
+                    <span class="badge badge-ipa">{{ w.okunus_ipa }}</span>
+                    {% endif %}
+                    <span class="badge badge-blue">{{ w.dil_adi }} ({{ w.dil_kodu }})</span>
+                    <span class="badge">#{{ w.kelime_id }}</span>
+                </div>
+                <p class="adw-row-subtitle">{{ w.anlam_sayisi }} anlam · {{ w.yazim_sayisi }} alternatif yazım</p>
+            </div>
+            <div class="adw-row-suffix">
+                <span>{{ w.olusturma_tarihi|fmt_date }}</span>
+                <a class="btn btn-sm" href="{{ url_for('public.word_detail', kelime_id=w.kelime_id) }}">Görüntüle</a>
+                <a class="btn btn-sm btn-primary" href="{{ url_for('editor.word_studio', kelime_id=w.kelime_id) }}">Düzenle</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

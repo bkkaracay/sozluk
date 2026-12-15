@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %}Kategoriler, Diller ve Türler — {{ t('nav_editor') }}{% endblock %}
+
+{% block content %}
+{% include "partials/editor_nav.html" %}
+
+<!-- 1. KATEGORİLER VE KATEGORİ ÇEVİRİLERİ -->
+<section class="adw-pref-group">
+    <div class="section-header">
+        <h2 class="section-title">Kategoriler ve Çok Dilli Adları</h2>
+    </div>
+
+    <div class="adw-card" style="margin-bottom:1rem;">
+        <h3 style="font-size:0.98rem;margin-bottom:0.7rem;">Yeni Kategori Tanımla</h3>
+        <form method="post" action="{{ url_for('editor.add_category') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Sistem Kodu (UNIQUE)</label>
+                    <input type="text" name="kategori_kodu" class="form-control" placeholder="HUKUK, TIP..." required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">İlk Çeviri Dili</label>
+                    <select name="dil_id" class="form-control">
+                        {% for lang in languages %}
+                        <option value="{{ lang.dil_id }}">{{ lang.dil_adi }} ({{ lang.dil_kodu }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Görünen Ad</label>
+                    <input type="text" name="kategori_adi" class="form-control" placeholder="Hukuk">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Açıklama</label>
+                <input type="text" name="aciklama" class="form-control" placeholder="Kategori açıklaması...">
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Kategori Ekle</button>
+        </form>
+    </div>
+
+    <div class="adw-boxed-list">
+        {% for cat in categories %}
+        <div class="adw-list-row-stacked">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
+                <div class="adw-row-title-line">
+                    <span class="adw-row-title">{{ cat.kategori_kodu }}</span>
+                    <span class="badge">{{ cat.anlam_sayisi }} anlam</span>
+                </div>
+                <form method="post" action="{{ url_for('editor.delete_category', kategori_id=cat.kategori_id) }}" style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-trash-circle" title="Sil" aria-label="Sil">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                </form>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0.25rem;margin-bottom:0.65rem;font-size:0.87rem;">
+                {% for tr in cat.ceviriler %}
+                <div><span class="badge badge-blue">{{ tr.dil_kodu }}</span> <strong>{{ tr.kategori_adi }}</strong> — {{ tr.aciklama or '' }}</div>
+                {% endfor %}
+            </div>
+            <form method="post" action="{{ url_for('editor.save_category_translation') }}" style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="kategori_id" value="{{ cat.kategori_id }}">
+                <select name="dil_id" class="form-control" style="width:95px;">
+                    {% for lang in languages %}
+                    <option value="{{ lang.dil_id }}">{{ lang.dil_kodu }}</option>
+                    {% endfor %}
+                </select>
+                <input type="text" name="kategori_adi" class="form-control" style="flex:1;min-width:120px;" placeholder="Ad..." required>
+                <input type="text" name="aciklama" class="form-control" style="flex:2;min-width:170px;" placeholder="Açıklama...">
+                <button type="submit" class="btn btn-sm">Kaydet</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- 2. DİLLER VE DİL ÇEVİRİLERİ -->
+<section class="adw-pref-group">
+    <div class="section-header">
+        <h2 class="section-title">Sistem Dilleri (Diller &amp; DilCevirileri)</h2>
+    </div>
+
+    <div class="adw-card" style="margin-bottom:1rem;">
+        <h3 style="font-size:0.98rem;margin-bottom:0.4rem;">Yeni Dil Ekle</h3>
+        <p style="font-size:0.86rem;color:var(--adw-text-secondary);margin-bottom:0.75rem;">
+            Normalize şema sayesinde tablo yapısını değiştirmeden yeni dil (örn. <code>fr</code> Fransızca) ekleyebilirsiniz.
+        </p>
+        <form method="post" action="{{ url_for('editor.add_language') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-row">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Dil Kodu (ISO)</label>
+                    <input type="text" name="dil_kodu" class="form-control" placeholder="fr" required>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Arayüz Dili</label>
+                    <select name="hedef_dil_id" class="form-control">
+                        {% for lang in languages %}
+                        <option value="{{ lang.dil_id }}">{{ lang.dil_adi }} ({{ lang.dil_kodu }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Görünen Dil Adı</label>
+                    <input type="text" name="dil_adi" class="form-control" placeholder="Fransızca">
+                </div>
+            </div>
+            <div style="margin-top:0.8rem;">
+                <button type="submit" class="btn btn-primary btn-sm">Dili Ekle</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="adw-boxed-list">
+        {% for l_item in languages_admin %}
+        <div class="adw-list-row-stacked">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
+                <div class="adw-row-title-line">
+                    <span class="adw-row-title">{{ l_item.dil_kodu|upper }}</span>
+                    <span class="badge">dil_id={{ l_item.dil_id }}</span>
+                    <span class="badge badge-blue">{{ l_item.kelime_sayisi }} kelime</span>
+                </div>
+                {% if l_item.kelime_sayisi == 0 %}
+                <form method="post" action="{{ url_for('editor.delete_language', dil_id=l_item.dil_id) }}" style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-trash-circle" title="Sil" aria-label="Sil">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.6rem;">
+                {% for tr in l_item.ceviriler %}
+                <span class="badge badge-blue">{{ tr.hedef_dil_kodu }}: {{ tr.dil_adi }}</span>
+                {% endfor %}
+            </div>
+            <form method="post" action="{{ url_for('editor.save_language_translation') }}" style="display:flex;gap:0.4rem;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="dil_id" value="{{ l_item.dil_id }}">
+                <select name="hedef_dil_id" class="form-control" style="width:105px;">
+                    {% for lang in languages %}
+                    <option value="{{ lang.dil_id }}">{{ lang.dil_kodu }}</option>
+                    {% endfor %}
+                </select>
+                <input type="text" name="dil_adi" class="form-control" placeholder="Bu arayüzdeki dil adı..." required>
+                <button type="submit" class="btn btn-sm">Kaydet</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- 3. SÖZCÜK TÜRLERİ -->
+<section class="adw-pref-group" style="margin-bottom:0;">
+    <div class="section-header">
+        <h2 class="section-title">Sözcük Türleri (SozcukTurleri &amp; SozcukTuruCevirileri)</h2>
+    </div>
+
+    <div class="adw-card" style="margin-bottom:1rem;">
+        <h3 style="font-size:0.98rem;margin-bottom:0.7rem;">Yeni Sözcük Türü Ekle</h3>
+        <form method="post" action="{{ url_for('editor.add_pos') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-row">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Tür Kodu</label>
+                    <input type="text" name="tur_kodu" class="form-control" placeholder="ADV" required>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Çeviri Dili</label>
+                    <select name="dil_id" class="form-control">
+                        {% for lang in languages %}
+                        <option value="{{ lang.dil_id }}">{{ lang.dil_adi }} ({{ lang.dil_kodu }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Tür Adı</label>
+                    <input type="text" name="tur_adi" class="form-control" placeholder="Zarf / Adverb">
+                </div>
+            </div>
+            <div style="margin-top:0.8rem;">
+                <button type="submit" class="btn btn-primary btn-sm">Sözcük Türü Ekle</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="adw-boxed-list">
+        {% for p in pos_admin %}
+        <div class="adw-list-row-stacked">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
+                <div class="adw-row-title-line">
+                    <span class="adw-row-title">{{ p.tur_kodu }}</span>
+                    <span class="badge">{{ p.anlam_sayisi }} anlam</span>
+                </div>
+                {% if p.anlam_sayisi == 0 %}
+                <form method="post" action="{{ url_for('editor.delete_pos', tur_id=p.tur_id) }}" style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-trash-circle" title="Sil" aria-label="Sil">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.6rem;">
+                {% for tr in p.ceviriler %}
+                <span class="badge badge-blue">{{ tr.dil_kodu }}: {{ tr.tur_adi }}</span>
+                {% endfor %}
+            </div>
+            <form method="post" action="{{ url_for('editor.save_pos_translation') }}" style="display:flex;gap:0.4rem;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="tur_id" value="{{ p.tur_id }}">
+                <select name="dil_id" class="form-control" style="width:105px;">
+                    {% for lang in languages %}
+                    <option value="{{ lang.dil_id }}">{{ lang.dil_kodu }}</option>
+                    {% endfor %}
+                </select>
+                <input type="text" name="tur_adi" class="form-control" placeholder="Tür adı çevirisi..." required>
+                <button type="submit" class="btn btn-sm">Kaydet</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

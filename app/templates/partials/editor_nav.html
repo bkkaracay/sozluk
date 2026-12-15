@@ -1,0 +1,24 @@
+<div class="section-header">
+    <div>
+        <h1 class="section-title">{{ t('nav_editor') }}</h1>
+        <p class="section-subtitle">Sözlük içeriği, çok dilli çeviriler, öneri moderasyonu ve Günün Kelimesi yönetimi.</p>
+    </div>
+</div>
+
+<nav class="adw-tabs" aria-label="Editor Navigation">
+    <a class="adw-tab {% if request.endpoint == 'editor.dashboard' %}is-active{% endif %}" href="{{ url_for('editor.dashboard') }}">
+        Öneri Moderasyonu
+        {% if stats and stats.bekleyen_oneriler > 0 %}
+        <span class="badge badge-amber" style="margin-left:0.25rem;">{{ stats.bekleyen_oneriler }}</span>
+        {% endif %}
+    </a>
+    <a class="adw-tab {% if request.endpoint in ['editor.words_list', 'editor.word_studio'] %}is-active{% endif %}" href="{{ url_for('editor.words_list') }}">
+        Kelime ve Anlam Yönetimi
+    </a>
+    <a class="adw-tab {% if request.endpoint == 'editor.taxonomy' %}is-active{% endif %}" href="{{ url_for('editor.taxonomy') }}">
+        Kategoriler, Diller ve Türler
+    </a>
+    <a class="adw-tab {% if request.endpoint == 'editor.wotd_manage' %}is-active{% endif %}" href="{{ url_for('editor.wotd_manage') }}">
+        Günün Kelimesi
+    </a>
+</nav>

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Günün Kelimesi Yönetimi — {{ t('nav_editor') }}{% endblock %}
+
+{% block content %}
+{% include "partials/editor_nav.html" %}
+
+<section class="adw-pref-group">
+    <div class="section-header">
+        <h2 class="section-title">Yeni Günün Kelimesi Seç</h2>
+    </div>
+    <div class="adw-card">
+        <form method="post" action="{{ url_for('editor.add_wotd') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Tarih</label>
+                    <input type="date" name="tarih" class="form-control" value="{{ today_iso }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Kelime</label>
+                    <select name="kelime_id" class="form-control" required>
+                        {% for w in words %}
+                        <option value="{{ w.kelime_id }}">{{ w.kelime_metni }} ({{ w.dil_kodu }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Editör Notu Dili</label>
+                    <select name="dil_id" class="form-control">
+                        {% for lang in languages %}
+                        <option value="{{ lang.dil_id }}">{{ lang.dil_adi }} ({{ lang.dil_kodu }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Editör Tanıtım Notu</label>
+                <textarea name="editor_notu" class="form-control" maxlength="255" placeholder="Günün kelimesi hakkında kısa editör notu..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Günün Kelimesini Kaydet</button>
+        </form>
+    </div>
+</section>
+
+<section>
+    <div class="section-header">
+        <h2 class="section-title">Kayıtlı Günün Kelimeleri ({{ items|length }})</h2>
+    </div>
+    <div class="adw-boxed-list">
+        {% for item in items %}
+        <div class="adw-list-row-stacked">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+                <div class="adw-row-title-line">
+                    <a class="adw-row-title" href="{{ url_for('public.word_detail', kelime_id=item.kelime_id) }}">
+                        {{ item.kelime_metni }}
+                    </a>
+                    <span class="badge badge-blue">{{ item.dil_kodu }}</span>
+                    <span class="badge">{{ item.tarih|fmt_date }}</span>
+                </div>
+                <form method="post" action="{{ url_for('editor.delete_wotd', gunun_kelimesi_id=item.gunun_kelimesi_id) }}" style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-trash-circle" title="Sil" aria-label="Sil">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                </form>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:0.3rem;margin-bottom:0.65rem;font-size:0.87rem;">
+                {% for tr in item.ceviriler %}
+                <div class="wotd-note">
+                    <span class="badge badge-blue">{{ tr.dil_kodu }}</span> {{ tr.editor_notu }}
+                </div>
+                {% endfor %}
+            </div>
+
+            <form method="post" action="{{ url_for('editor.save_wotd_note', gunun_kelimesi_id=item.gunun_kelimesi_id) }}" style="display:flex;gap:0.4rem;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="dil_id" class="form-control" style="width:95px;">
+                    {% for lang in languages %}
+                    <option value="{{ lang.dil_id }}">{{ lang.dil_kodu }}</option>
+                    {% endfor %}
+                </select>
+                <input type="text" name="editor_notu" class="form-control" maxlength="255" placeholder="Editör notu ekle/güncelle..." required>
+                <button type="submit" class="btn btn-sm">Kaydet</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

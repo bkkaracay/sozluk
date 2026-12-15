@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="{{ ui_dil_kodu }}" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}{{ t('brand_title') }}{% endblock %}</title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("adw_theme");
+                if (saved === "dark" || saved === "light") {
+                    document.documentElement.setAttribute("data-theme", saved);
+                }
+            } catch (_) {}
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/adwaita.css') }}">
+</head>
+<body>
+    <!-- GNOME Adwaita HeaderBar -->
+    <header class="adw-headerbar">
+        <div class="adw-headerbar-inner">
+            <a class="brand-link" href="{{ url_for('public.home') }}">
+                <span class="brand-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                        <line x1="8" y1="7" x2="16" y2="7"/>
+                        <line x1="8" y1="11" x2="14" y2="11"/>
+                    </svg>
+                </span>
+                <span>{{ t('brand_title') }}</span>
+            </a>
+
+            <nav class="header-nav" aria-label="Primary">
+                <a class="nav-link {% if request.blueprint == 'public' and request.endpoint not in ['public.categories_index', 'public.category_detail'] %}is-active{% endif %}" href="{{ url_for('public.home') }}">
+                    {{ t('nav_dictionary') }}
+                </a>
+                <a class="nav-link {% if request.endpoint in ['public.categories_index', 'public.category_detail'] %}is-active{% endif %}" href="{{ url_for('public.categories_index') }}">
+                    {{ t('nav_categories') }}
+                </a>
+                <a class="nav-link {% if request.blueprint == 'workspace' %}is-active{% endif %}" href="{{ url_for('workspace.dashboard') }}">
+                    {{ t('nav_workspace') }}
+                </a>
+                {% if current_user and current_user.rol == 'EDITOR' %}
+                <a class="nav-link {% if request.blueprint == 'editor' %}is-active{% endif %}" href="{{ url_for('editor.dashboard') }}">
+                    {{ t('nav_editor') }}
+                </a>
+                {% endif %}
+            </nav>
+
+            <div class="header-controls">
+                <!-- Dynamic Interface Language Switcher (Diller + DilCevirileri) -->
+                {% if languages %}
+                <form class="lang-switcher-form" method="post" action="{{ url_for('public.switch_language') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                    <label class="lang-select-wrap" title="{{ t('target_lang') }}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="2" y1="12" x2="22" y2="12"/>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                        </svg>
+                        <select class="lang-select" name="dil_id" onchange="this.form.submit()" aria-label="{{ t('target_lang') }}">
+                            {% for lang in languages %}
+                            <option value="{{ lang.dil_id }}" {% if lang.dil_id == ui_dil_id %}selected{% endif %}>
+                                {{ lang.dil_adi }} ({{ lang.dil_kodu|upper }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                </form>
+                {% endif %}
+
+                <!-- Adwaita Light / Dark Theme Toggle -->
+                <button type="button" id="theme-toggle-btn" class="btn btn-icon" title="{{ t('theme_toggle') }}" aria-label="{{ t('theme_toggle') }}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+
+                <!-- User Account Menu -->
+                {% if current_user %}
+                <details class="user-menu">
+                    <summary>
+                        <span class="user-avatar">{{ current_user.kullanici_adi[:1] }}</span>
+                        <span>{{ current_user.kullanici_adi }}</span>
+                        {% if current_user.rol == 'EDITOR' %}
+                        <span class="badge badge-blue" style="padding:0.08rem 0.45rem;font-size:0.72rem;">EDITOR</span>
+                        {% endif %}
+                    </summary>
+                    <div class="popover-menu">
+                        <a href="{{ url_for('workspace.dashboard') }}">{{ t('nav_workspace') }}</a>
+                        <a href="{{ url_for('workspace.flashcards_study') }}">{{ t('nav_flashcards') }}</a>
+                        {% if current_user.rol == 'EDITOR' %}
+                        <a href="{{ url_for('editor.dashboard') }}">{{ t('nav_editor') }}</a>
+                        {% endif %}
+                        <a href="{{ url_for('auth.profile') }}">{{ t('nav_profile') }}</a>
+                        <div class="popover-divider"></div>
+                        <form method="post" action="{{ url_for('auth.logout') }}" style="margin:0;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit">{{ t('nav_logout') }}</button>
+                        </form>
+                    </div>
+                </details>
+                {% else %}
+                <a class="btn btn-sm" href="{{ url_for('auth.login') }}">{{ t('nav_login') }}</a>
+                <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">{{ t('nav_register') }}</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    {% block subheader %}{% endblock %}
+
+    <main class="page-main">
+        <div class="{% block container_class %}container{% endblock %}">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-stack" role="status">
+                {% for category, msg in messages %}
+                <div class="adw-alert adw-alert-{{ category }}">
+                    <span>{{ msg }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="adw-footer">
+        {{ t('footer_tagline') }}
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{% set link_hedef = selected_hedef_dil_id if (selected_hedef_dil_id is defined and selected_hedef_dil_id) else search_hedef_dil_id %}
+<a class="adw-list-row" href="{{ url_for('public.word_detail', kelime_id=w.kelime_id, hedef_dil_id=link_hedef) }}">
+    <div class="adw-row-main">
+        <div class="adw-row-title-line">
+            <span class="adw-row-title">{{ w.kelime_metni }}</span>
+            {% if w.okunus_ipa %}
+            <span class="badge badge-ipa">{{ w.okunus_ipa }}</span>
+            {% endif %}
+            <span class="badge badge-blue">{{ w.dil_adi }} ({{ w.dil_kodu }})</span>
+            {% if w.ilk_tur_adi %}
+            <span class="badge">{{ w.ilk_tur_adi }}</span>
+            {% endif %}
+            {% if w.eslesen_yazim %}
+            <span class="badge badge-amber">
+                {{ t('matched_alt_spelling') }}: {{ w.eslesen_yazim }}{% if w.eslesen_bolge %} ({{ w.eslesen_bolge }}){% endif %}
+            </span>
+            {% endif %}
+            {% if w.hedef_ceviriler %}
+                {% for hc in w.hedef_ceviriler[:3] %}
+                <span class="badge badge-green">{{ hc }}</span>
+                {% endfor %}
+            {% endif %}
+        </div>
+        {% if w.ilk_anlam %}
+        <p class="adw-row-subtitle">{{ w.ilk_anlam }}</p>
+        {% endif %}
+    </div>
+    <div class="adw-row-suffix">
+        <span>{{ w.anlam_sayisi }} {{ t('word_count_suffix') }}</span>
+        <span class="adw-chevron" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+            </svg>
+        </span>
+    </div>
+</a>

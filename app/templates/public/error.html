@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | {{ t('brand_title') }}{% endblock %}
+
+{% block container_class %}container-narrow{% endblock %}
+
+{% block content %}
+<div class="adw-card" style="padding:2rem;">
+    <span class="badge badge-red" style="margin-bottom:0.65rem;">HTTP {{ code }}</span>
+    <h1 style="font-size:1.55rem;margin-bottom:0.5rem;">{{ title }}</h1>
+    <p style="color:var(--adw-text-secondary);margin-bottom:1.25rem;">{{ message }}</p>
+
+    {% if show_db_help %}
+    <div class="adw-card" style="background:var(--adw-surface-subtle);margin-bottom:1.25rem;">
+        <h3 style="font-size:1rem;margin-bottom:0.45rem;">MSSQL Kurulum Kontrol Listesi</h3>
+        <ol style="margin:0;padding-left:1.2rem;font-size:0.9rem;color:var(--adw-text-secondary);">
+            <li><code>.env.example</code> dosyasını <code>.env</code> olarak kopyalayın ve MSSQL sunucu/şifre bilgilerinizi girin.</li>
+            <li>SQL Server servisinin (veya <code>docker compose up -d</code>) çalıştığından emin olun.</li>
+            <li>Şema ve örnek verileri yüklemek için <code>python scripts/init_db.py</code> komutunu çalıştırın.</li>
+        </ol>
+    </div>
+    {% endif %}
+
+    <a class="btn btn-primary" href="{{ url_for('public.home') }}">&larr; Ana Sayfaya Dön</a>
+</div>
+{% endblock %}

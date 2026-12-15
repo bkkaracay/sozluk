@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Öneri Moderasyonu — {{ t('nav_editor') }}{% endblock %}
+
+{% block content %}
+{% include "partials/editor_nav.html" %}
+
+<div class="section-header">
+    <h2 class="section-title">Kelime Önerileri Kuyruğu ({{ suggestions|length }})</h2>
+    <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+        <a class="btn btn-sm {% if not selected_durum %}btn-primary{% endif %}" href="{{ url_for('editor.dashboard') }}">Tümü</a>
+        <a class="btn btn-sm {% if selected_durum == 'BEKLEMEDE' %}btn-primary{% endif %}" href="{{ url_for('editor.dashboard', durum='BEKLEMEDE') }}">Beklemede</a>
+        <a class="btn btn-sm {% if selected_durum == 'ONAYLANDI' %}btn-primary{% endif %}" href="{{ url_for('editor.dashboard', durum='ONAYLANDI') }}">Onaylandı</a>
+        <a class="btn btn-sm {% if selected_durum == 'REDDEDILDI' %}btn-primary{% endif %}" href="{{ url_for('editor.dashboard', durum='REDDEDILDI') }}">Reddedildi</a>
+    </div>
+</div>
+
+{% if suggestions %}
+<div class="adw-boxed-list">
+    {% for s in suggestions %}
+    <div class="adw-list-row-stacked">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+            <div class="adw-row-main">
+                <div class="adw-row-title-line">
+                    <span class="adw-row-title">{{ s.onerilen_kelime }}</span>
+                    <span class="badge badge-blue">{{ s.dil_adi }} ({{ s.dil_kodu }})</span>
+                    <span class="badge {% if s.durum == 'ONAYLANDI' %}badge-green{% elif s.durum == 'REDDEDILDI' %}badge-red{% else %}badge-amber{% endif %}">
+                        {{ s.durum }}
+                    </span>
+                </div>
+                <p class="adw-row-subtitle">{{ s.onerilen_anlam }}</p>
+                <small style="color:var(--adw-text-muted);">
+                    Gönderen: <strong>{{ s.kullanici_adi }}</strong> · {{ s.oneri_tarihi|fmt_datetime }}
+                </small>
+            </div>
+
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                {% if s.durum != 'ONAYLANDI' %}
+                <form method="post" action="{{ url_for('editor.moderate_suggestion', oneri_id=s.oneri_id) }}" style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="durum" value="ONAYLANDI">
+                    <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                </form>
+                {% endif %}
+                {% if s.durum != 'REDDEDILDI' %}
+                <form method="post" action="{{ url_for('editor.moderate_suggestion', oneri_id=s.oneri_id) }}" style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="durum" value="REDDEDILDI">
+                    <button type="submit" class="btn btn-sm btn-danger">Reddet</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if s.durum == 'BEKLEMEDE' %}
+        <details style="margin-top:0.8rem;padding-top:0.7rem;border-top:1px solid var(--adw-border);">
+            <summary style="cursor:pointer;font-weight:600;font-size:0.88rem;color:var(--adw-accent-text);">
+                Onayla ve Doğrudan Sözlük Maddesine Dönüştür
+            </summary>
+            <form method="post" action="{{ url_for('editor.publish_suggestion', oneri_id=s.oneri_id) }}" style="margin-top:0.85rem;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Kelime Dili</label>
+                        <select name="dil_id" class="form-control">
+                            {% for lang in languages %}
+                            <option value="{{ lang.dil_id }}" {% if lang.dil_id == s.dil_id %}selected{% endif %}>
+                                {{ lang.dil_adi }} ({{ lang.dil_kodu }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Kelime Metni</label>
+                        <input type="text" name="kelime_metni" class="form-control" value="{{ s.onerilen_kelime }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">IPA Okunuş (İsteğe Bağlı)</label>
+                        <input type="text" name="okunus_ipa" class="form-control" placeholder="/.../">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Sözcük Türü</label>
+                        <select name="tur_id" class="form-control">
+                            {% for pos in parts_of_speech %}
+                            <option value="{{ pos.tur_id }}">{{ pos.tur_adi }} ({{ pos.tur_kodu }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Kullanım Sıklığı</label>
+                        <select name="kullanim_sikligi_kodu" class="form-control">
+                            <option value="YAYGIN">YAYGIN</option>
+                            <option value="ORTA">ORTA</option>
+                            <option value="NADIR">NADIR</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tanım Dili</label>
+                        <select name="tanim_dil_id" class="form-control">
+                            {% for lang in languages %}
+                            <option value="{{ lang.dil_id }}" {% if lang.dil_id == ui_dil_id %}selected{% endif %}>
+                                {{ lang.dil_adi }} ({{ lang.dil_kodu }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Tanım Metni</label>
+                    <textarea name="tanim_metni" class="form-control" required>{{ s.onerilen_anlam }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Kategoriler</label>
+                    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+                        {% for cat in categories %}
+                        <label style="display:inline-flex;align-items:center;gap:0.3rem;font-size:0.88rem;">
+                            <input type="checkbox" name="kategori_ids" value="{{ cat.kategori_id }}">
+                            {{ cat.kategori_adi }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Onayla ve Sözlükte Yayınla</button>
+            </form>
+        </details>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="adw-card" style="text-align:center;padding:2rem;">
+    <p style="margin:0;color:var(--adw-text-secondary);">Seçilen filtreye uygun kelime önerisi bulunmuyor.</p>
+</div>
+{% endif %}
+{% endblock %}

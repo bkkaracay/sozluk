@@ -1,0 +1,428 @@
+{% extends "base.html" %}
+{% block title %}{{ word.kelime_metni }} — Kelime Stüdyosu | {{ t('nav_editor') }}{% endblock %}
+
+{% block content %}
+{% include "partials/editor_nav.html" %}
+
+<div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+        <a class="btn btn-sm" href="{{ url_for('editor.words_list') }}">&larr; Kelime Listesi</a>
+        <h2 style="margin:0;font-size:1.5rem;">{{ word.kelime_metni }}</h2>
+        <span class="badge badge-blue">#{{ word.kelime_id }} · {{ word.dil_kodu }}</span>
+    </div>
+    <div style="display:flex;gap:0.5rem;">
+        <a class="btn btn-sm" href="{{ url_for('public.word_detail', kelime_id=word.kelime_id) }}">Sözlük Sayfasını Aç</a>
+        <form method="post" action="{{ url_for('editor.delete_word', kelime_id=word.kelime_id) }}" onsubmit="return confirm('Bu kelimeyi ve tüm anlamlarını silmek istediğinize emin misiniz?');" style="margin:0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-danger">Kelimeyi Sil</button>
+        </form>
+    </div>
+</div>
+
+<!-- 1. Ana Kelime Bilgileri -->
+<section class="adw-pref-group">
+    <div class="section-header">
+        <h3 class="section-title">Ana Kelime Bilgileri</h3>
+    </div>
+    <div class="adw-card">
+        <form method="post" action="{{ url_for('editor.update_word', kelime_id=word.kelime_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-row">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Dil</label>
+                    <select name="dil_id" class="form-control">
+                        {% for lang in languages %}
+                        <option value="{{ lang.dil_id }}" {% if lang.dil_id == word.dil_id %}selected{% endif %}>
+                            {{ lang.dil_adi }} ({{ lang.dil_kodu }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Kelime Metni</label>
+                    <input type="text" name="kelime_metni" class="form-control" value="{{ word.kelime_metni }}" required>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">IPA Telaffuz</label>
+                    <input type="text" name="okunus_ipa" class="form-control" value="{{ word.okunus_ipa or '' }}" placeholder="/.../">
+                </div>
+            </div>
+            <div style="margin-top:0.85rem;">
+                <button type="submit" class="btn btn-primary btn-sm">Güncelle</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- 2. Alternatif Yazım Biçimleri (YazimBicimleri) -->
+<section class="adw-pref-group">
+    <div class="section-header">
+        <h3 class="section-title">Alternatif Yazım Biçimleri</h3>
+    </div>
+    <div class="adw-boxed-list">
+        {% for yb in word.yazim_bicimleri %}
+        <div class="adw-list-row">
+            <div class="adw-row-main">
+                <div class="adw-row-title-line">
+                    <span class="adw-row-title">{{ yb.alternatif_yazim }}</span>
+                    {% if yb.yazim_bolge_kodu %}<span class="badge">{{ yb.yazim_bolge_kodu }}</span>{% endif %}
+                </div>
+            </div>
+            <div class="adw-row-suffix">
+                <form method="post" action="{{ url_for('editor.delete_spelling', kelime_id=word.kelime_id, yazim_id=yb.yazim_id) }}" style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-trash-circle" title="Sil" aria-label="Sil">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+        <div class="adw-list-row-stacked" style="background:var(--adw-surface-subtle);">
+            <form method="post" action="{{ url_for('editor.add_spelling', kelime_id=word.kelime_id) }}" style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" name="alternatif_yazim" class="form-control" style="flex:2;min-width:160px;" placeholder="Alternatif yazım (örn. colour)" required>
+                <input type="text" name="yazim_bolge_kodu" class="form-control" style="flex:1;min-width:130px;" placeholder="Bölge kodu (UK, US...)">
+                <button type="submit" class="btn btn-sm btn-primary">+ Yazım Ekle</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- 3. Çok Dilli Köken (KelimeKokenCevirileri) -->
+<section class="adw-pref-group">
+    <div class="section-header">
+        <h3 class="section-title">Çok Dilli Köken (Etimoloji)</h3>
+    </div>
+    <div class="adw-boxed-list">
+        {% for kk in word.kokenler %}
+        <div class="adw-list-row">
+            <div class="adw-row-main">
+                <div class="adw-row-title-line">
+                    <span class="badge badge-blue">{{ kk.dil_adi }} ({{ kk.dil_kodu }})</span>
+                </div>
+                <p class="adw-row-subtitle">{{ kk.koken_bilgisi }}</p>
+            </div>
+            <div class="adw-row-suffix">
+                <form method="post" action="{{ url_for('editor.delete_etymology', kelime_id=word.kelime_id, dil_id=kk.dil_id) }}" style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-trash-circle" title="Sil" aria-label="Sil">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+        <div class="adw-list-row-stacked" style="background:var(--adw-surface-subtle);">
+            <form method="post" action="{{ url_for('editor.save_etymology', kelime_id=word.kelime_id) }}" style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="dil_id" class="form-control" style="width:150px;">
+                    {% for lang in languages %}
+                    <option value="{{ lang.dil_id }}">{{ lang.dil_adi }} ({{ lang.dil_kodu }})</option>
+                    {% endfor %}
+                </select>
+                <input type="text" name="koken_bilgisi" class="form-control" style="flex:1;min-width:220px;" placeholder="Köken açıklaması..." required>
+                <button type="submit" class="btn btn-sm btn-primary">Köken Kaydet</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- 4. Yeni Anlam Ekle -->
+<section class="adw-pref-group">
+    <div class="section-header">
+        <h3 class="section-title">Yeni Anlam Ekle</h3>
+    </div>
+    <div class="adw-card">
+        <form method="post" action="{{ url_for('editor.add_sense', kelime_id=word.kelime_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Sözcük Türü</label>
+                    <select name="tur_id" class="form-control" required>
+                        {% for pos in parts_of_speech %}
+                        <option value="{{ pos.tur_id }}">{{ pos.tur_adi }} ({{ pos.tur_kodu }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Kullanım Sıklığı</label>
+                    <select name="kullanim_sikligi_kodu" class="form-control">
+                        <option value="YAYGIN">YAYGIN</option>
+                        <option value="ORTA">ORTA</option>
+                        <option value="NADIR">NADIR</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">İlk Tanım Dili</label>
+                    <select name="tanim_dil_id" class="form-control">
+                        {% for lang in languages %}
+                        <option value="{{ lang.dil_id }}" {% if lang.dil_id == ui_dil_id %}selected{% endif %}>
+                            {{ lang.dil_adi }} ({{ lang.dil_kodu }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">İlk Tanım Metni</label>
+                    <input type="text" name="tanim_metni" class="form-control" placeholder="Bu anlamın tanımı...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Yaygın Kullanım Alanı</label>
+                    <input type="text" name="yaygin_kullanim" class="form-control" placeholder="Örn. Ekonomi ve günlük konuşma">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Kategoriler</label>
+                <div style="display:flex;gap:0.8rem;flex-wrap:wrap;">
+                    {% for cat in categories %}
+                    <label style="display:inline-flex;align-items:center;gap:0.3rem;font-size:0.88rem;">
+                        <input type="checkbox" name="kategori_ids" value="{{ cat.kategori_id }}">
+                        {{ cat.kategori_adi }} ({{ cat.kategori_kodu }})
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">+ Anlamı Ekle</button>
+        </form>
+    </div>
+</section>
+
+<!-- 5. Kayıtlı Anlamlar -->
+<h2 class="section-title" style="margin-bottom:0.9rem;">Kayıtlı Anlamlar ({{ word.anlamlar|length }})</h2>
+
+<div style="display:flex;flex-direction:column;gap:1.35rem;">
+    {% for sense in word.anlamlar %}
+    {% set selected_cat_ids = sense.kategoriler | map(attribute='kategori_id') | list %}
+    <section id="anlam-{{ sense.anlam_id }}" class="adw-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-bottom:0.8rem;margin-bottom:1rem;border-bottom:1px solid var(--adw-border);flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                <strong style="font-size:1.1rem;">{{ sense.sira }}. Anlam (#{{ sense.anlam_id }})</strong>
+                <span class="badge">{{ sense.tur_adi }}</span>
+                {% if sense.kullanim_sikligi_kodu %}<span class="badge badge-green">{{ sense.kullanim_sikligi_kodu }}</span>{% endif %}
+            </div>
+            <form method="post" action="{{ url_for('editor.delete_sense', kelime_id=word.kelime_id, anlam_id=sense.anlam_id) }}" onsubmit="return confirm('Bu anlamı silmek istediğinize emin misiniz?');" style="margin:0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-danger">Anlamı Sil</button>
+            </form>
+        </div>
+
+        <!-- Update Sense POS, Frequency & Categories -->
+        <form method="post" action="{{ url_for('editor.update_sense', kelime_id=word.kelime_id, anlam_id=sense.anlam_id) }}" style="margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--adw-border);">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Sözcük Türü</label>
+                    <select name="tur_id" class="form-control">
+                        {% for pos in parts_of_speech %}
+                        <option value="{{ pos.tur_id }}" {% if pos.tur_id == sense.tur_id %}selected{% endif %}>
+                            {{ pos.tur_adi }} ({{ pos.tur_kodu }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Kullanım Sıklığı</label>
+                    <select name="kullanim_sikligi_kodu" class="form-control">
+                        <option value="" {% if not sense.kullanim_sikligi_kodu %}selected{% endif %}>Belirtilmemiş</option>
+                        <option value="YAYGIN" {% if sense.kullanim_sikligi_kodu == 'YAYGIN' %}selected{% endif %}>YAYGIN</option>
+                        <option value="ORTA" {% if sense.kullanim_sikligi_kodu == 'ORTA' %}selected{% endif %}>ORTA</option>
+                        <option value="NADIR" {% if sense.kullanim_sikligi_kodu == 'NADIR' %}selected{% endif %}>NADIR</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+                <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+                    {% for cat in categories %}
+                    <label style="display:inline-flex;align-items:center;gap:0.3rem;font-size:0.86rem;">
+                        <input type="checkbox" name="kategori_ids" value="{{ cat.kategori_id }}" {% if cat.kategori_id in selected_cat_ids %}checked{% endif %}>
+                        {{ cat.kategori_adi }}
+                    </label>
+                    {% endfor %}
+                </div>
+                <button type="submit" class="btn btn-sm">Anlam Özelliklerini Kaydet</button>
+            </div>
+        </form>
+
+        <!-- A. AnlamCevirileri -->
+        <div style="margin-bottom:1.25rem;">
+            <h4 style="font-size:0.95rem;margin-bottom:0.55rem;">Çok Dilli Tanımlar</h4>
+            <div class="adw-boxed-list">
+                {% for d in sense.tanimlar %}
+                <div class="adw-list-row">
+                    <div class="adw-row-main">
+                        <div class="adw-row-title-line">
+                            <span class="badge badge-blue">{{ d.dil_kodu }}</span>
+                            {% if d.yaygin_kullanim %}<span class="badge">{{ d.yaygin_kullanim }}</span>{% endif %}
+                        </div>
+                        <p class="adw-row-subtitle">{{ d.tanim_metni }}</p>
+                    </div>
+                    <div class="adw-row-suffix">
+                        <form method="post" action="{{ url_for('editor.delete_sense_translation', kelime_id=word.kelime_id, anlam_id=sense.anlam_id, dil_id=d.dil_id) }}" style="margin:0;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn-trash-circle" title="Sil" aria-label="Sil">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+                <div class="adw-list-row-stacked" style="background:var(--adw-surface-subtle);">
+                    <form method="post" action="{{ url_for('editor.save_sense_translation', kelime_id=word.kelime_id, anlam_id=sense.anlam_id) }}" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <select name="dil_id" class="form-control" style="width:130px;">
+                            {% for lang in languages %}
+                            <option value="{{ lang.dil_id }}">{{ lang.dil_adi }} ({{ lang.dil_kodu }})</option>
+                            {% endfor %}
+                        </select>
+                        <input type="text" name="tanim_metni" class="form-control" style="flex:2;min-width:200px;" placeholder="Tanım metni..." required>
+                        <input type="text" name="yaygin_kullanim" class="form-control" style="flex:1;min-width:160px;" placeholder="Yaygın kullanım (opsiyonel)">
+                        <button type="submit" class="btn btn-sm btn-primary">Tanım Kaydet</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- B. AnlamIliskileri -->
+        <div style="margin-bottom:1.25rem;">
+            <h4 style="font-size:0.95rem;margin-bottom:0.55rem;">Anlamsal İlişkiler (CEVIRI / ES_ANLAM / ZIT_ANLAM)</h4>
+            <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.7rem;">
+                {% for r_type, rel_list in sense.iliskiler.items() %}
+                    {% for rel in rel_list %}
+                    <form method="post" action="{{ url_for('editor.delete_sense_relation', kelime_id=word.kelime_id, iliski_id=rel.iliski_id) }}" style="margin:0;display:inline-flex;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <span class="badge {% if r_type == 'CEVIRI' %}badge-blue{% elif r_type == 'ES_ANLAM' %}badge-green{% else %}badge-red{% endif %}">
+                            {{ r_type }}: {{ rel.bagli_kelime_metni }} ({{ rel.bagli_dil_kodu }})
+                            <button type="submit" style="border:none;background:transparent;color:inherit;cursor:pointer;font-weight:700;padding:0 0 0 0.25rem;">&times;</button>
+                        </span>
+                    </form>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+
+            <form method="post" action="{{ url_for('editor.add_sense_relation', kelime_id=word.kelime_id, anlam_id=sense.anlam_id) }}" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="iliski_turu" class="form-control" style="width:190px;">
+                    <option value="CEVIRI">CEVIRI (Çeviri)</option>
+                    <option value="ES_ANLAM">ES_ANLAM (Eş Anlam)</option>
+                    <option value="ZIT_ANLAM">ZIT_ANLAM (Zıt Anlam)</option>
+                </select>
+                <select name="hedef_anlam_id" class="form-control" style="flex:1;min-width:220px;" required>
+                    <option value="">Hedef anlam seçin...</option>
+                    {% for target in all_senses %}
+                        {% if target.anlam_id != sense.anlam_id %}
+                        <option value="{{ target.anlam_id }}">
+                            {{ target.kelime_metni }} ({{ target.dil_kodu }} · {{ target.tur_kodu }}) — {{ target.kisa_tanim[:55] }}
+                        </option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-sm">+ İlişki Kur</button>
+            </form>
+        </div>
+
+        <!-- C. OrnekCumleler & CumleCevirileri -->
+        <div style="margin-bottom:1.25rem;">
+            <h4 style="font-size:0.95rem;margin-bottom:0.55rem;">Örnek Cümleler ve Çevirileri</h4>
+            <div class="adw-boxed-list">
+                {% for ex in sense.ornek_cumleler %}
+                <div class="adw-list-row-stacked">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                        <strong>“{{ ex.cumle_metni }}”</strong>
+                        <form method="post" action="{{ url_for('editor.delete_example_sentence', kelime_id=word.kelime_id, cumle_id=ex.cumle_id) }}" style="margin:0;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn-trash-circle" title="Sil" aria-label="Sil">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                    {% for tr in ex.ceviriler %}
+                    <div style="color:var(--adw-text-secondary);font-size:0.88rem;margin-top:0.25rem;">
+                        <span class="badge">{{ tr.dil_kodu }}</span> {{ tr.ceviri_metni }}
+                    </div>
+                    {% endfor %}
+                    <form method="post" action="{{ url_for('editor.save_example_translation', kelime_id=word.kelime_id, cumle_id=ex.cumle_id) }}" style="display:flex;gap:0.4rem;margin-top:0.5rem;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <select name="hedef_dil_id" class="form-control" style="width:95px;padding:0.28rem;">
+                            {% for lang in languages %}
+                            <option value="{{ lang.dil_id }}">{{ lang.dil_kodu }}</option>
+                            {% endfor %}
+                        </select>
+                        <input type="text" name="ceviri_metni" class="form-control" style="padding:0.28rem 0.6rem;" placeholder="Cümle çevirisi ekle/güncelle..." required>
+                        <button type="submit" class="btn btn-sm">Kaydet</button>
+                    </form>
+                </div>
+                {% endfor %}
+                <div class="adw-list-row-stacked" style="background:var(--adw-surface-subtle);">
+                    <form method="post" action="{{ url_for('editor.add_example_sentence', kelime_id=word.kelime_id, anlam_id=sense.anlam_id) }}" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="text" name="cumle_metni" class="form-control" style="flex:2;min-width:200px;" placeholder="Kaynak dilde örnek cümle..." required>
+                        <select name="hedef_dil_id" class="form-control" style="width:120px;">
+                            {% for lang in languages %}
+                            <option value="{{ lang.dil_id }}">{{ lang.dil_adi }}</option>
+                            {% endfor %}
+                        </select>
+                        <input type="text" name="ceviri_metni" class="form-control" style="flex:2;min-width:180px;" placeholder="İlk çevirisi (opsiyonel)">
+                        <button type="submit" class="btn btn-sm btn-primary">+ Cümle Ekle</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- D. Gorseller & GorselCevirileri -->
+        <div>
+            <h4 style="font-size:0.95rem;margin-bottom:0.55rem;">Görseller ve Erişilebilirlik Metinleri (alt_metin)</h4>
+            <div class="adw-boxed-list">
+                {% set sense_imgs = images_by_sense.get(sense.anlam_id, []) %}
+                {% for img in sense_imgs %}
+                <div class="adw-list-row-stacked">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                        <code style="word-break:break-all;font-size:0.85rem;">{{ img.gorsel_url }}</code>
+                        <form method="post" action="{{ url_for('editor.delete_sense_image', kelime_id=word.kelime_id, gorsel_id=img.gorsel_id) }}" style="margin:0;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn-trash-circle" title="Sil" aria-label="Sil">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                    {% for tr in img.ceviriler %}
+                    <div style="color:var(--adw-text-secondary);font-size:0.88rem;margin-top:0.25rem;">
+                        <span class="badge">{{ tr.dil_kodu }}</span> {{ tr.alt_metin }}
+                    </div>
+                    {% endfor %}
+                    <form method="post" action="{{ url_for('editor.save_image_alt', kelime_id=word.kelime_id, gorsel_id=img.gorsel_id) }}" style="display:flex;gap:0.4rem;margin-top:0.5rem;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <select name="dil_id" class="form-control" style="width:95px;padding:0.28rem;">
+                            {% for lang in languages %}
+                            <option value="{{ lang.dil_id }}">{{ lang.dil_kodu }}</option>
+                            {% endfor %}
+                        </select>
+                        <input type="text" name="alt_metin" class="form-control" style="padding:0.28rem 0.6rem;" placeholder="Alt metin..." required>
+                        <button type="submit" class="btn btn-sm">Kaydet</button>
+                    </form>
+                </div>
+                {% endfor %}
+                <div class="adw-list-row-stacked" style="background:var(--adw-surface-subtle);">
+                    <form method="post" action="{{ url_for('editor.add_sense_image', kelime_id=word.kelime_id, anlam_id=sense.anlam_id) }}" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="text" name="gorsel_url" class="form-control" style="flex:2;min-width:200px;" placeholder="/static/img/senses/... veya https://..." required>
+                        <select name="dil_id" class="form-control" style="width:120px;">
+                            {% for lang in languages %}
+                            <option value="{{ lang.dil_id }}">{{ lang.dil_adi }}</option>
+                            {% endfor %}
+                        </select>
+                        <input type="text" name="alt_metin" class="form-control" style="flex:2;min-width:170px;" placeholder="İlk alt_metin açıklaması">
+                        <button type="submit" class="btn btn-sm btn-primary">+ Görsel Ekle</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}

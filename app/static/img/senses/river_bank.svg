@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" width="320" height="220">
+  <defs>
+    <linearGradient id="rsky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b7d8fb"/>
+      <stop offset="100%" stop-color="#eef6ff"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3584e4"/>
+      <stop offset="100%" stop-color="#1a5fb4"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="220" fill="url(#rsky)"/>
+  <path d="M0,105 Q90,78 180,98 T320,90 L320,130 L0,130 Z" fill="#8ff0a4" opacity="0.7"/>
+  <path d="M0,115 L320,115 L320,220 L0,220 Z" fill="url(#water)"/>
+  <path d="M0,108 Q110,124 175,165 Q215,192 230,220 L0,220 Z" fill="#2ec27e"/>
+  <path d="M0,132 Q95,146 145,182 Q178,205 190,220 L0,220 Z" fill="#26a269"/>
+  <rect x="38" y="88" width="8" height="34" fill="#865e3c"/>
+  <circle cx="42" cy="76" r="24" fill="#26a269"/>
+  <circle cx="56" cy="82" r="16" fill="#2ec27e"/>
+  <rect x="88" y="102" width="6" height="24" fill="#865e3c"/>
+  <circle cx="91" cy="92" r="16" fill="#2ec27e"/>
+  <path d="M210,145 Q245,142 280,147" stroke="#99c1f1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M235,172 Q265,169 300,174" stroke="#99c1f1" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>
