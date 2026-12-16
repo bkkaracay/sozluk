@@ -577,7 +577,14 @@ def get_word_detail(
         for ex in examples:
             trs = ex_trans_by_id.get(ex["cumle_id"], [])
             ex["ceviriler"] = trs
-            ex["secili_ceviri"] = trs[0]["ceviri_metni"] if trs else None
+            if int(word["dil_id"]) == int(eff_target_dil_id):
+                ex["secili_ceviri"] = None
+            else:
+                matched_tr = next(
+                    (t["ceviri_metni"] for t in trs if int(t["hedef_dil_id"]) == int(eff_target_dil_id)),
+                    None,
+                )
+                ex["secili_ceviri"] = matched_tr
             examples_by_sense.setdefault(ex["anlam_id"], []).append(ex)
 
         # Gorseller + GorselCevirileri

@@ -690,11 +690,10 @@ def delete_language(dil_id: int) -> None:
     """Safely delete an unused language, respecting RESTRICT rules and cleaning *Cevirileri."""
     in_use = (
         query_scalar("SELECT TOP (1) 1 FROM dbo.Kelimeler WHERE dil_id = ?", (dil_id,))
-        or query_scalar("SELECT TOP (1) 1 FROM dbo.Kullanicilar WHERE tercih_edilen_dil_id = ?", (dil_id,))
         or query_scalar("SELECT TOP (1) 1 FROM dbo.KelimeOnerileri WHERE dil_id = ?", (dil_id,))
     )
     if in_use:
-        raise ValueError("Bu dile bağlı kelime, kullanıcı veya öneri kaydı bulunduğu için dil silinemez.")
+        raise ValueError("Bu dile bağlı kelime veya öneri kaydı bulunduğu için dil silinemez.")
 
     with transaction():
         execute("DELETE FROM dbo.GununKelimesiCevirileri WHERE dil_id = ?", (dil_id,), commit=False)

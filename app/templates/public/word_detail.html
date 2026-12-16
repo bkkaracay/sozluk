@@ -180,13 +180,6 @@
                 {% endif %}
                 {% endif %}
 
-                {% for extra_def in sense.ek_tanimlar %}
-                <p class="sense-def-secondary">
-                    <span class="badge" style="font-size:0.72rem;padding:0.08rem 0.4rem;margin-right:0.25rem;">{{ extra_def.dil_kodu }}</span>
-                    {{ extra_def.tanim_metni }}
-                </p>
-                {% endfor %}
-
                 <!-- Sense-Specific Semantic Relations (AnlamIliskileri: CEVIRI, ES_ANLAM, ZIT_ANLAM) -->
                 {% if sense.iliskiler.CEVIRI %}
                 <div class="sense-relations-line">

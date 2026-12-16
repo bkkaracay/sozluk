@@ -1,4 +1,9 @@
 {% set active_hedef_dil_id = selected_hedef_dil_id if (selected_hedef_dil_id is defined and selected_hedef_dil_id) else search_hedef_dil_id %}
+{% set active_kaynak_dil_id = selected_dil_id if (selected_dil_id is defined and selected_dil_id) else search_source_dil_id %}
+{% if active_kaynak_dil_id == active_hedef_dil_id %}
+    {% set active_kaynak_dil_id = 2 if active_hedef_dil_id == 1 else 1 %}
+{% endif %}
+
 <section class="search-strip {% if hero_mode %}search-strip-hero{% endif %}">
     {% if hero_mode %}
     <h1 class="hero-headline">{{ t('hero_title') }}</h1>
@@ -23,18 +28,36 @@
                 >
                 <button type="button" class="search-clear-btn" data-search-clear hidden aria-label="Temizle">&times;</button>
             </div>
-            <div class="autocomplete-dropdown" data-autocomplete-box hidden></div>
         </div>
 
+        <input type="hidden" name="dil_id" value="{{ active_kaynak_dil_id }}" data-lang-input="source">
+        <input type="hidden" name="hedef_dil_id" value="{{ active_hedef_dil_id }}" data-lang-input="target">
+
         <div class="search-lang-subbar">
-            <select name="dil_id" class="inline-select" data-source-lang aria-label="{{ t('source_lang') }}" onchange="if(this.form.q.value.trim()){this.form.submit();}">
-                <option value="">{{ t('all_languages') }}</option>
-                {% for lang in languages %}
-                <option value="{{ lang.dil_id }}" {% if selected_dil_id == lang.dil_id %}selected{% endif %}>
-                    {{ lang.dil_adi }}
-                </option>
-                {% endfor %}
-            </select>
+            <!-- Source Language GNOME Popover -->
+            <details class="adw-popover-wrap" data-lang-popover="source">
+                <summary class="adw-popover-trigger">
+                    <span data-lang-label="source">
+                        {% for lang in languages %}{% if lang.dil_id == active_kaynak_dil_id %}{{ lang.dil_adi }}{% endif %}{% endfor %}
+                    </span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </summary>
+                <div class="adw-popover adw-popover-center">
+                    {% for lang in languages %}
+                    <button
+                        type="button"
+                        class="adw-popover-item {% if lang.dil_id == active_kaynak_dil_id %}is-selected{% endif %}"
+                        data-lang-option
+                        data-lang-role="source"
+                        data-lang-id="{{ lang.dil_id }}"
+                        data-lang-name="{{ lang.dil_adi }}"
+                    >
+                        <span>{{ lang.dil_adi }} ({{ lang.dil_kodu|upper }})</span>
+                        <svg data-lang-check width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="visibility:{% if lang.dil_id == active_kaynak_dil_id %}visible{% else %}hidden{% endif %};"><polyline points="20 6 9 17 4 12"/></svg>
+                    </button>
+                    {% endfor %}
+                </div>
+            </details>
 
             <button type="button" class="lang-swap-btn" data-lang-swap title="Kaynak ve hedef dili değiştir" aria-label="Kaynak ve hedef dili değiştir">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -45,24 +68,30 @@
                 </svg>
             </button>
 
-            <select name="hedef_dil_id" class="inline-select" data-target-lang aria-label="{{ t('target_lang') }}">
-                {% for lang in languages %}
-                <option value="{{ lang.dil_id }}" {% if active_hedef_dil_id == lang.dil_id %}selected{% endif %}>
-                    {{ lang.dil_adi }}
-                </option>
-                {% endfor %}
-            </select>
+            <!-- Target Language GNOME Popover -->
+            <details class="adw-popover-wrap" data-lang-popover="target">
+                <summary class="adw-popover-trigger">
+                    <span data-lang-label="target">
+                        {% for lang in languages %}{% if lang.dil_id == active_hedef_dil_id %}{{ lang.dil_adi }}{% endif %}{% endfor %}
+                    </span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </summary>
+                <div class="adw-popover adw-popover-center">
+                    {% for lang in languages %}
+                    <button
+                        type="button"
+                        class="adw-popover-item {% if lang.dil_id == active_hedef_dil_id %}is-selected{% endif %}"
+                        data-lang-option
+                        data-lang-role="target"
+                        data-lang-id="{{ lang.dil_id }}"
+                        data-lang-name="{{ lang.dil_adi }}"
+                    >
+                        <span>{{ lang.dil_adi }} ({{ lang.dil_kodu|upper }})</span>
+                        <svg data-lang-check width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="visibility:{% if lang.dil_id == active_hedef_dil_id %}visible{% else %}hidden{% endif %};"><polyline points="20 6 9 17 4 12"/></svg>
+                    </button>
+                    {% endfor %}
+                </div>
+            </details>
         </div>
-
-        {% if hero_mode %}
-        <div style="margin-top:0.9rem;display:flex;justify-content:center;gap:0.45rem;flex-wrap:wrap;">
-            <a class="badge" href="{{ url_for('public.word_detail', kelime_id=101) }}">bank</a>
-            <a class="badge" href="{{ url_for('public.search', q='colour') }}">colour (UK &rarr; color)</a>
-            <a class="badge" href="{{ url_for('public.word_detail', kelime_id=105) }}">yüz</a>
-            <a class="badge" href="{{ url_for('public.word_detail', kelime_id=108) }}">fast</a>
-            <a class="badge" href="{{ url_for('public.word_detail', kelime_id=113) }}">algorithm</a>
-            <a class="badge" href="{{ url_for('public.word_detail', kelime_id=116) }}">Farbe</a>
-        </div>
-        {% endif %}
     </form>
 </section>

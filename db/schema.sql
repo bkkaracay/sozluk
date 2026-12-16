@@ -285,7 +285,6 @@ GO
 -- 18. Kullanicilar
 CREATE TABLE dbo.Kullanicilar (
     kullanici_id INT IDENTITY(1,1) NOT NULL,
-    tercih_edilen_dil_id INT NOT NULL,
     kullanici_adi NVARCHAR(50) NOT NULL,
     eposta NVARCHAR(100) NOT NULL,
     sifre_hash NVARCHAR(255) NOT NULL,
@@ -296,9 +295,7 @@ CREATE TABLE dbo.Kullanicilar (
     CONSTRAINT PK_Kullanicilar PRIMARY KEY (kullanici_id),
     CONSTRAINT UQ_Kullanicilar_KullaniciAdi UNIQUE (kullanici_adi),
     CONSTRAINT UQ_Kullanicilar_Eposta UNIQUE (eposta),
-    CONSTRAINT CK_Kullanicilar_Rol CHECK (rol IN (N'UYE', N'EDITOR')),
-    CONSTRAINT FK_Kullanicilar_TercihDil FOREIGN KEY (tercih_edilen_dil_id)
-        REFERENCES dbo.Diller(dil_id) ON DELETE NO ACTION
+    CONSTRAINT CK_Kullanicilar_Rol CHECK (rol IN (N'UYE', N'EDITOR'))
 );
 GO
 
@@ -480,10 +477,9 @@ AS
 BEGIN
     SET NOCOUNT ON;
     IF EXISTS (SELECT 1 FROM dbo.Kelimeler WHERE dil_id = @dil_id)
-       OR EXISTS (SELECT 1 FROM dbo.Kullanicilar WHERE tercih_edilen_dil_id = @dil_id)
        OR EXISTS (SELECT 1 FROM dbo.KelimeOnerileri WHERE dil_id = @dil_id)
     BEGIN
-        THROW 50001, N'Bu dile bağlı kelime, kullanıcı veya öneri kaydı bulunduğu için dil silinemez.', 1;
+        THROW 50001, N'Bu dile bağlı kelime veya öneri kaydı bulunduğu için dil silinemez.', 1;
     END
 
     BEGIN TRANSACTION;

@@ -392,10 +392,10 @@ INSERT INTO dbo.CumleCevirileri (cumle_id, hedef_dil_id, ceviri_metni) VALUES
 -- zeynep_kaya   -> Sifre123!
 -- editor_mehmet -> Editor123!
 SET IDENTITY_INSERT dbo.Kullanicilar ON;
-INSERT INTO dbo.Kullanicilar (kullanici_id, tercih_edilen_dil_id, kullanici_adi, eposta, sifre_hash, rol, kayit_tarihi) VALUES
-(1, 1, N'ahmet_yilmaz',  N'ahmet@ogrenci.edu.tr', N'pbkdf2:sha256:1000000$aKvOlGwcJQnd477u$077628657662ac4de46de03afa022d41c41384943bef9e89af2f6a7566950957', N'UYE',    '2026-10-01T09:00:00'),
-(2, 2, N'zeynep_kaya',   N'zeynep@ogrenci.edu.tr', N'pbkdf2:sha256:1000000$dvYLZNQY6JHGIlgQ$a9d6a680390d86291e37110983bcfff24272a0b3bbf63ef546ad00b1e65f0823', N'UYE',    '2026-10-03T14:20:00'),
-(3, 1, N'editor_mehmet', N'mehmet@sozluk.edu.tr',  N'pbkdf2:sha256:1000000$wq5dKdbdhgDoB5jJ$debdb3478319b835bed375db59237546c3eaab6179c00a057c65a5049eabcb6e', N'EDITOR', '2026-09-15T11:00:00');
+INSERT INTO dbo.Kullanicilar (kullanici_id, kullanici_adi, eposta, sifre_hash, rol, kayit_tarihi) VALUES
+(1, N'ahmet_yilmaz',  N'ahmet@ogrenci.edu.tr', N'pbkdf2:sha256:1000000$aKvOlGwcJQnd477u$077628657662ac4de46de03afa022d41c41384943bef9e89af2f6a7566950957', N'UYE',    '2026-10-01T09:00:00'),
+(2, N'zeynep_kaya',   N'zeynep@ogrenci.edu.tr', N'pbkdf2:sha256:1000000$dvYLZNQY6JHGIlgQ$a9d6a680390d86291e37110983bcfff24272a0b3bbf63ef546ad00b1e65f0823', N'UYE',    '2026-10-03T14:20:00'),
+(3, N'editor_mehmet', N'mehmet@sozluk.edu.tr',  N'pbkdf2:sha256:1000000$wq5dKdbdhgDoB5jJ$debdb3478319b835bed375db59237546c3eaab6179c00a057c65a5049eabcb6e', N'EDITOR', '2026-09-15T11:00:00');
 SET IDENTITY_INSERT dbo.Kullanicilar OFF;
 
 -- 19. KelimeOnerileri

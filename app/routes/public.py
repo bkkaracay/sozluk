@@ -60,13 +60,9 @@ def search():
     return render_template(
         "public/search.html",
         q=q,
-        selected_dil_id=source_dil_id,
+        selected_dil_id=source_dil_id or g.search_source_dil_id,
         selected_hedef_dil_id=target_dil_id,
-        selected_tur_id=tur_id,
-        selected_kategori_id=kategori_id,
         results=results,
-        parts_of_speech=parts_of_speech,
-        categories=categories,
     )
 
 

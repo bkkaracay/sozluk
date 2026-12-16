@@ -2,63 +2,68 @@
 {% block title %}{{ t('nav_login') }} | {{ t('brand_title') }}{% endblock %}
 
 {% block content %}
-<div style="max-width:440px;margin:1rem auto;">
-    <div class="adw-card">
-        <h1 style="font-size:1.5rem;margin-bottom:0.3rem;">{{ t('nav_login') }}</h1>
-        <p style="font-size:0.9rem;color:var(--adw-text-secondary);margin-bottom:1.25rem;">
+<div style="max-width:440px;margin:1.5rem auto;">
+    <div style="margin-bottom:1.15rem;">
+        <h1 style="font-size:1.55rem;margin-bottom:0.25rem;">{{ t('nav_login') }}</h1>
+        <p style="font-size:0.9rem;color:var(--adw-text-secondary);margin:0;">
             Favorilerinize, kelime defterlerinize ve aralıklı tekrar kartlarınıza erişin.
         </p>
-
-        <form method="post" action="{{ url_for('auth.login') }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <input type="hidden" name="next" value="{{ next_url }}">
-
-            <div class="form-group">
-                <label class="form-label" for="login-identifier">Kullanıcı Adı veya E-posta</label>
-                <input
-                    type="text"
-                    id="login-identifier"
-                    name="identifier"
-                    class="form-control"
-                    value="{{ identifier }}"
-                    required
-                    autofocus
-                >
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="login-password">Şifre</label>
-                <input
-                    type="password"
-                    id="login-password"
-                    name="password"
-                    class="form-control"
-                    required
-                >
-            </div>
-
-            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.35rem;">
-                {{ t('nav_login') }}
-            </button>
-        </form>
-
-        <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--adw-border);text-align:center;font-size:0.88rem;">
-            Hesabınız yok mu?
-            <a href="{{ url_for('auth.register') }}" style="font-weight:600;">{{ t('nav_register') }}</a>
-        </div>
     </div>
 
-    <!-- Demo accounts from proje_raporu.pdf for quick evaluation -->
-    <div class="adw-card" style="margin-top:1rem;background:var(--adw-surface-subtle);">
-        <div style="font-size:0.82rem;font-weight:700;color:var(--adw-text-secondary);margin-bottom:0.5rem;">
-            Hızlı Test Hesapları (seed.sql)
+    <form method="post" action="{{ url_for('auth.login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ next_url }}">
+
+        <div class="adw-boxed-list" style="margin-bottom:1rem;">
+            <div class="adw-entry-row">
+                <div class="adw-entry-body">
+                    <label class="adw-entry-label" for="login-identifier">Kullanıcı Adı veya E-posta</label>
+                    <input
+                        type="text"
+                        id="login-identifier"
+                        name="identifier"
+                        class="adw-entry-input"
+                        value="{{ identifier }}"
+                        required
+                        autofocus
+                    >
+                </div>
+            </div>
+            <div class="adw-entry-row">
+                <div class="adw-entry-body">
+                    <label class="adw-entry-label" for="login-password">Şifre</label>
+                    <input
+                        type="password"
+                        id="login-password"
+                        name="password"
+                        class="adw-entry-input"
+                        required
+                    >
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">
+            {{ t('nav_login') }}
+        </button>
+    </form>
+
+    <div style="margin-top:1.15rem;text-align:center;font-size:0.88rem;color:var(--adw-text-secondary);">
+        Hesabınız yok mu?
+        <a href="{{ url_for('auth.register') }}" style="font-weight:600;">{{ t('nav_register') }}</a>
+    </div>
+
+    <!-- Demo accounts from seed.sql for quick evaluation -->
+    <div style="margin-top:1.5rem;">
+        <div style="font-size:0.8rem;font-weight:700;color:var(--adw-text-muted);margin-bottom:0.45rem;">
+            Hızlı Test Hesapları
         </div>
         <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
             <button type="button" class="btn btn-sm" data-demo-user="ahmet_yilmaz" data-demo-pass="Sifre123!">
-                ahmet_yilmaz (UYE · TR)
+                ahmet_yilmaz (UYE)
             </button>
             <button type="button" class="btn btn-sm" data-demo-user="zeynep_kaya" data-demo-pass="Sifre123!">
-                zeynep_kaya (UYE · EN)
+                zeynep_kaya (UYE)
             </button>
             <button type="button" class="btn btn-sm badge-blue" data-demo-user="editor_mehmet" data-demo-pass="Editor123!">
                 editor_mehmet (EDITOR)

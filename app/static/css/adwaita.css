@@ -269,64 +269,108 @@ main.page-main {
     outline: none;
 }
 
-/* User dropdown */
-.user-menu {
+/* GNOME Popover (GtkPopover with top pointer arrow) */
+.adw-popover-wrap {
     position: relative;
+    display: inline-block;
 }
 
-.user-menu summary {
+.adw-popover-wrap > summary {
     list-style: none;
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.3rem 0.7rem 0.3rem 0.35rem;
-    border-radius: var(--adw-radius-pill);
-    background: var(--adw-pill-bg);
-    font-weight: 600;
-    font-size: 0.88rem;
-    color: var(--adw-text-heading);
     user-select: none;
 }
 
-.user-menu summary::-webkit-details-marker {
+.adw-popover-wrap > summary::-webkit-details-marker {
     display: none;
 }
 
-.user-avatar {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: var(--adw-accent);
-    color: #fff;
-    font-size: 0.78rem;
-    font-weight: 700;
+.header-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--adw-radius-pill);
+    background: var(--adw-pill-bg);
+    color: var(--adw-text-heading);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    text-transform: uppercase;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.popover-menu {
+.header-icon-btn:hover,
+.adw-popover-wrap[open] > .header-icon-btn {
+    background: var(--adw-pill-hover);
+}
+
+.adw-popover {
     position: absolute;
     right: 0;
-    top: calc(100% + 0.45rem);
+    top: calc(100% + 10px);
     min-width: 210px;
     background: var(--adw-card-bg);
     border: 1px solid var(--adw-border-strong);
     border-radius: var(--adw-radius-card);
     box-shadow: var(--adw-shadow-md);
-    padding: 0.4rem;
-    z-index: 150;
+    padding: 0.42rem;
+    z-index: 160;
+    text-align: left;
 }
 
-.popover-menu a,
-.popover-menu button {
+.adw-popover-center {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+}
+
+.adw-popover::before,
+.adw-popover::after {
+    content: "";
+    position: absolute;
+    top: -8px;
+    right: 12px;
+    width: 14px;
+    height: 8px;
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    pointer-events: none;
+}
+
+.adw-popover::before {
+    top: -9px;
+    background: var(--adw-border-strong);
+}
+
+.adw-popover::after {
+    top: -8px;
+    background: var(--adw-card-bg);
+}
+
+.adw-popover-center::before,
+.adw-popover-center::after {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.adw-popover-header {
+    padding: 0.45rem 0.7rem;
+    font-size: 0.84rem;
+    color: var(--adw-text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.adw-popover-item,
+.adw-popover a,
+.adw-popover button {
     display: flex;
     width: 100%;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.7rem;
+    justify-content: space-between;
+    gap: 0.55rem;
+    padding: 0.48rem 0.72rem;
     border: none;
     background: transparent;
     color: var(--adw-text);
@@ -336,17 +380,25 @@ main.page-main {
     border-radius: var(--adw-radius-sm);
     cursor: pointer;
     text-align: left;
+    text-decoration: none;
 }
 
-.popover-menu a:hover,
-.popover-menu button:hover {
+.adw-popover-item:hover,
+.adw-popover a:hover,
+.adw-popover button:hover {
     background: var(--adw-pill-bg);
+    color: var(--adw-text-heading);
+}
+
+.adw-popover-item.is-selected {
+    font-weight: 600;
+    color: var(--adw-accent-text);
 }
 
 .popover-divider {
     height: 1px;
     background: var(--adw-border);
-    margin: 0.3rem 0;
+    margin: 0.32rem 0;
 }
 
 /* ============================================================================
@@ -1100,6 +1152,109 @@ a.adw-row-title:hover {
 /* ============================================================================
    FORMS, INPUTS, TABLES & TABS
    ============================================================================ */
+
+/* ============================================================================
+   ADW ENTRY ROW (Matching GNOME Settings / single_item.png)
+   ============================================================================ */
+
+.adw-entry-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 0.68rem 1.05rem;
+    border-bottom: 1px solid var(--adw-border);
+    background: var(--adw-card-bg);
+    transition: box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.adw-entry-row:last-child {
+    border-bottom: none;
+}
+
+.adw-entry-row:focus-within {
+    position: relative;
+    z-index: 2;
+    box-shadow: inset 0 0 0 2px var(--adw-accent);
+    border-radius: 10px;
+}
+
+.adw-entry-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+}
+
+.adw-entry-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--adw-text-muted);
+    line-height: 1.2;
+}
+
+.adw-entry-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--adw-text-heading);
+    font-family: inherit;
+    font-size: 0.98rem;
+    font-weight: 500;
+    padding: 0.12rem 0;
+    line-height: 1.35;
+}
+
+.adw-entry-input:focus {
+    outline: none;
+}
+
+.adw-entry-apply-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: var(--adw-accent);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(53, 132, 228, 0.3);
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.adw-entry-apply-btn:hover {
+    background: var(--adw-accent-hover);
+}
+
+.adw-entry-apply-btn:active {
+    transform: scale(0.96);
+}
+
+.adw-popover-trigger {
+    border: 1px solid var(--adw-border);
+    background: var(--adw-card-bg);
+    color: var(--adw-text-heading);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.28rem 0.78rem;
+    border-radius: var(--adw-radius-pill);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    cursor: pointer;
+    box-shadow: var(--adw-shadow-xs);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.adw-popover-trigger:hover,
+.adw-popover-wrap[open] > .adw-popover-trigger {
+    border-color: var(--adw-accent);
+}
 
 .form-group {
     margin-bottom: 0.95rem;

@@ -29,15 +29,12 @@ def get_user_by_id(kullanici_id: int) -> dict[str, Any] | None:
     sql = """
         SELECT
             u.kullanici_id,
-            u.tercih_edilen_dil_id,
             u.kullanici_adi,
             u.eposta,
             u.sifre_hash,
             u.rol,
-            u.kayit_tarihi,
-            d.dil_kodu AS tercih_dil_kodu
+            u.kayit_tarihi
         FROM dbo.Kullanicilar u
-        INNER JOIN dbo.Diller d ON d.dil_id = u.tercih_edilen_dil_id
         WHERE u.kullanici_id = ?
     """
     return query_one(sql, (kullanici_id,))
@@ -48,15 +45,12 @@ def get_user_by_login(identifier: str) -> dict[str, Any] | None:
     sql = """
         SELECT
             u.kullanici_id,
-            u.tercih_edilen_dil_id,
             u.kullanici_adi,
             u.eposta,
             u.sifre_hash,
             u.rol,
-            u.kayit_tarihi,
-            d.dil_kodu AS tercih_dil_kodu
+            u.kayit_tarihi
         FROM dbo.Kullanicilar u
-        INNER JOIN dbo.Diller d ON d.dil_id = u.tercih_edilen_dil_id
         WHERE LOWER(u.kullanici_adi) = LOWER(?) OR LOWER(u.eposta) = LOWER(?)
     """
     return query_one(sql, (ident, ident))
@@ -99,16 +93,15 @@ def create_user(
     kullanici_adi: str,
     eposta: str,
     sifre_hash: str,
-    tercih_edilen_dil_id: int = 1,
     rol: str = "UYE",
 ) -> int:
     sql = """
-        INSERT INTO dbo.Kullanicilar (tercih_edilen_dil_id, kullanici_adi, eposta, sifre_hash, rol)
+        INSERT INTO dbo.Kullanicilar (kullanici_adi, eposta, sifre_hash, rol)
         OUTPUT INSERTED.kullanici_id
-        VALUES (?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?)
     """
     return insert_returning_id(
-        sql, (tercih_edilen_dil_id, kullanici_adi.strip(), eposta.strip(), sifre_hash, rol)
+        sql, (kullanici_adi.strip(), eposta.strip(), sifre_hash, rol)
     )
 
 
@@ -116,15 +109,14 @@ def update_user_profile(
     kullanici_id: int,
     kullanici_adi: str,
     eposta: str,
-    tercih_edilen_dil_id: int,
 ) -> None:
     execute(
         """
         UPDATE dbo.Kullanicilar
-        SET kullanici_adi = ?, eposta = ?, tercih_edilen_dil_id = ?
+        SET kullanici_adi = ?, eposta = ?
         WHERE kullanici_id = ?
         """,
-        (kullanici_adi.strip(), eposta.strip(), tercih_edilen_dil_id, kullanici_id),
+        (kullanici_adi.strip(), eposta.strip(), kullanici_id),
     )
 
 

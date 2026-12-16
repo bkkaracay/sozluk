@@ -80,9 +80,6 @@ def create_app(
                 session.pop("user_id", None)
             else:
                 g.current_user = user
-                if "ui_dil_id" not in session:
-                    g.ui_dil_id = int(user["tercih_edilen_dil_id"])
-                    g.ui_dil_kodu = str(user["tercih_dil_kodu"])
 
         langs = core_repo.get_all_languages(g.ui_dil_id)
         if langs:
@@ -101,6 +98,14 @@ def create_app(
             session["search_hedef_dil_id"] = req_hedef
         g.search_hedef_dil_id = int(session.get("search_hedef_dil_id") or g.ui_dil_id)
 
+        req_kaynak = request.args.get("dil_id", type=int)
+        if req_kaynak:
+            session["search_source_dil_id"] = req_kaynak
+        default_source = 2 if g.search_hedef_dil_id == 1 else 1
+        g.search_source_dil_id = int(session.get("search_source_dil_id") or default_source)
+        if g.search_source_dil_id == g.search_hedef_dil_id:
+            g.search_source_dil_id = 2 if g.search_hedef_dil_id == 1 else 1
+
     @app.context_processor
     def inject_template_globals() -> dict[str, Any]:
         return {
@@ -109,6 +114,7 @@ def create_app(
             "languages": g.get("languages", []),
             "ui_dil_id": g.get("ui_dil_id", 1),
             "ui_dil_kodu": g.get("ui_dil_kodu", "tr"),
+            "search_source_dil_id": g.get("search_source_dil_id", 2),
             "search_hedef_dil_id": g.get("search_hedef_dil_id", g.get("ui_dil_id", 1)),
             "t": g.get("t", lambda k: translate_ui("tr", k)),
         }

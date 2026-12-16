@@ -47,8 +47,6 @@ def login():
             return render_template("auth/login.html", identifier=identifier, next_url=next_url)
 
         session["user_id"] = int(user["kullanici_id"])
-        session["ui_dil_id"] = int(user["tercih_edilen_dil_id"])
-        session["ui_dil_kodu"] = str(user["tercih_dil_kodu"])
         flash(f"Hoş geldiniz, {user['kullanici_adi']}!", "success")
         return redirect(_safe_next(next_url))
 
@@ -65,7 +63,6 @@ def register():
         eposta = (request.form.get("eposta") or "").strip()
         sifre = request.form.get("sifre") or ""
         sifre_tekrar = request.form.get("sifre_tekrar") or ""
-        tercih_dil_id = request.form.get("tercih_edilen_dil_id", type=int) or g.ui_dil_id
 
         if not USERNAME_RE.match(kullanici_adi):
             flash("Kullanıcı adı 3-50 karakter olmalı ve yalnızca harf, rakam veya `_.-` içermelidir.", "danger")
@@ -91,22 +88,13 @@ def register():
             flash("Bu e-posta adresi ile kayıtlı bir hesap zaten mevcut.", "danger")
             return render_template("auth/register.html", form_data=request.form)
 
-        lang = core_repo.get_language_by_id(tercih_dil_id, g.ui_dil_id)
-        if lang is None:
-            tercih_dil_id = 1
-
         new_user_id = user_repo.create_user(
             kullanici_adi=kullanici_adi,
             eposta=eposta,
             sifre_hash=hash_password(sifre),
-            tercih_edilen_dil_id=tercih_dil_id,
             rol="UYE",
         )
-        new_user = user_repo.get_user_by_id(new_user_id)
         session["user_id"] = new_user_id
-        if new_user:
-            session["ui_dil_id"] = int(new_user["tercih_edilen_dil_id"])
-            session["ui_dil_kodu"] = str(new_user["tercih_dil_kodu"])
 
         flash("Hesabınız başarıyla oluşturuldu ve oturumunuz açıldı.", "success")
         return redirect(url_for("workspace.dashboard"))
@@ -133,7 +121,6 @@ def profile():
         if action == "profile":
             kullanici_adi = (request.form.get("kullanici_adi") or "").strip()
             eposta = (request.form.get("eposta") or "").strip()
-            tercih_dil_id = request.form.get("tercih_edilen_dil_id", type=int) or user["tercih_edilen_dil_id"]
 
             if not USERNAME_RE.match(kullanici_adi):
                 flash("Geçersiz kullanıcı adı formatı.", "danger")
@@ -147,15 +134,8 @@ def profile():
                 flash("Kullanıcı adı veya e-posta başka bir kullanıcı tarafından kullanılıyor.", "danger")
                 return redirect(url_for("auth.profile"))
 
-            lang = core_repo.get_language_by_id(tercih_dil_id, g.ui_dil_id)
-            if lang is None:
-                flash("Seçilen arayüz dili geçersiz.", "danger")
-                return redirect(url_for("auth.profile"))
-
-            user_repo.update_user_profile(user_id, kullanici_adi, eposta, tercih_dil_id)
-            session["ui_dil_id"] = int(lang["dil_id"])
-            session["ui_dil_kodu"] = str(lang["dil_kodu"])
-            flash("Profil bilgileriniz ve tercih edilen arayüz diliniz güncellendi.", "success")
+            user_repo.update_user_profile(user_id, kullanici_adi, eposta)
+            flash("Profil bilgileriniz güncellendi.", "success")
             return redirect(url_for("auth.profile"))
 
         elif action == "password":
@@ -177,15 +157,4 @@ def profile():
             flash("Şifreniz başarıyla güncellendi.", "success")
             return redirect(url_for("auth.profile"))
 
-    favorites = user_repo.get_user_favorites(user_id, g.ui_dil_id)
-    notebooks = user_repo.get_user_notebooks(user_id)
-    flashcard_stats = user_repo.get_user_flashcard_stats(user_id)
-    suggestions = user_repo.get_user_suggestions(user_id, g.ui_dil_id)
-
-    return render_template(
-        "auth/profile.html",
-        favorites_count=len(favorites),
-        notebooks_count=len(notebooks),
-        flashcard_stats=flashcard_stats,
-        suggestions_count=len(suggestions),
-    )
+    return render_template("auth/profile.html")

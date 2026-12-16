@@ -568,8 +568,11 @@ class TestFullStackApplication(unittest.TestCase):
         self.assertEqual(res_fin.status_code, 200)
         self.assertIn("bank", res_fin.data.decode("utf-8"))
 
-        # New user registration
+        # New user registration (no preferred language field)
         res_reg_page = self.client.get("/kayit")
+        reg_html = res_reg_page.data.decode("utf-8")
+        self.assertNotIn("tercih_edilen_dil_id", reg_html)
+        self.assertNotIn('class="adw-card"', reg_html)
         csrf = self._extract_csrf(res_reg_page.data)
         res_reg = self.client.post(
             "/kayit",
@@ -577,7 +580,6 @@ class TestFullStackApplication(unittest.TestCase):
                 "csrf_token": csrf,
                 "kullanici_adi": "yeni_ogrenci",
                 "eposta": "yeni@ogrenci.edu.tr",
-                "tercih_edilen_dil_id": 2,
                 "sifre": "YeniSifre123!",
                 "sifre_tekrar": "YeniSifre123!",
             },
@@ -586,56 +588,78 @@ class TestFullStackApplication(unittest.TestCase):
         self.assertEqual(res_reg.status_code, 200)
         self.assertIn("yeni_ogrenci", res_reg.data.decode("utf-8"))
 
-        # Profile update (switching preferred language to German dil_id=3)
+        # Profile update (AdwEntryRow without summary list or save buttons)
         res_prof = self.client.get("/profil")
         self.assertEqual(res_prof.status_code, 200)
+        prof_html = res_prof.data.decode("utf-8")
+        self.assertIn("adw-entry-row", prof_html)
+        self.assertIn("adw-entry-apply-btn", prof_html)
+        self.assertNotIn("Değişiklikleri Kaydet", prof_html)
+        self.assertNotIn("Şifreyi Güncelle", prof_html)
+        self.assertNotIn("Favorilerim", prof_html)
         res_prof_upd = self.client.post(
             "/profil",
             data={
                 "csrf_token": csrf,
                 "form_action": "profile",
-                "kullanici_adi": "yeni_ogrenci",
+                "kullanici_adi": "yeni_ogrenci_2",
                 "eposta": "yeni@ogrenci.edu.tr",
-                "tercih_edilen_dil_id": 3,
             },
             follow_redirects=True,
         )
         self.assertEqual(res_prof_upd.status_code, 200)
-        self.assertIn("Mehrsprachiges Wörterbuch", res_prof_upd.data.decode("utf-8"))
+        self.assertIn("yeni_ogrenci_2", res_prof_upd.data.decode("utf-8"))
 
     def test_gnome_hig_refinements_and_a_to_b_language_search(self):
-        # 1. Home page: no stats-strip, no date at end of Word of the Day subtitle, uses adw-boxed-list
+        # 1. Home page: no stats-strip, no date at end of WOTD subtitle, no İncele on WOTD, no search badges, no autocomplete, no Çalışma Alanım when logged out
         home_html = self.client.get("/").data.decode("utf-8")
         self.assertNotIn("stats-strip", home_html)
         self.assertNotRegex(home_html, r"Editör seçkisiyle her gün öne çıkan çok dilli kelimeler\s*\(\d{4}-\d{2}-\d{2}\)")
         self.assertIn("adw-boxed-list", home_html)
+        self.assertNotIn("data-autocomplete-box", home_html)
+        self.assertNotIn("colour (UK", home_html)
+        self.assertNotIn("Tüm Diller", home_html)
+        self.assertNotIn('href="/calisma-alanim"', home_html)
 
-        # 2. A -> B language search independent of UI language (UI=TR, Source=EN(2), Target=DE(3))
-        ab_html = self.client.get("/ara?q=bank&dil_id=2&hedef_dil_id=3").data.decode("utf-8")
-        self.assertIn("Ein Kreditinstitut", ab_html)
-        self.assertIn("Ufer", ab_html)
-        self.assertIn("adw-boxed-list", ab_html)
+        # 2. /ara: no filter card at top
+        search_html = self.client.get("/ara?q=bank&dil_id=2&hedef_dil_id=3").data.decode("utf-8")
+        self.assertIn("Ein Kreditinstitut", search_html)
+        self.assertIn("Ufer", search_html)
+        self.assertIn("adw-boxed-list", search_html)
+        self.assertNotIn('name="tur_id"', search_html)
 
-        # Autocomplete also honors A -> B target language
-        ac_ab = self.client.get("/api/search/autocomplete?q=bank&dil_id=2&hedef_dil_id=3").get_json()
-        self.assertTrue(ac_ab["ok"])
-        self.assertIn("Ein Kreditinstitut", ac_ab["items"][0]["ilk_anlam"])
-        self.assertIn("Ufer", ac_ab["items"][0]["hedef_ceviriler"])
-
-        # 3. /kelime/101: no "(2 Anlam Bulundu)" parenthetical count, and no "İsim (Noun)"
-        # Reset target language back to TR(1) first
+        # 3. /kelime/101: no "(2 Anlam Bulundu)", no "İsim (Noun)", no sense-def-secondary
         word_html = self.client.get("/kelime/101?hedef_dil_id=1").data.decode("utf-8")
         self.assertNotIn("Anlam Bulundu)", word_html)
         self.assertNotIn("İsim (Noun)", word_html)
         self.assertIn("<span>İsim</span>", word_html)
+        self.assertNotIn("sense-def-secondary", word_html)
+        # Word 101 is English (2), target is Turkish (1) -> Turkish example translation IS shown
+        self.assertIn("Maaş çekini yatırmak için bankaya gitti.", word_html)
 
-        # 4. /kategori/FINANS: clean section-header, no top category buttons, no language filter inside card
+        # Item 17: When word language == target language (101 is EN, target is EN=2), NO parenthetical example translation
+        word_same_lang = self.client.get("/kelime/101?hedef_dil_id=2").data.decode("utf-8")
+        self.assertNotIn("Maaş çekini yatırmak için bankaya gitti.", word_same_lang)
+        self.assertNotIn("example-trans", word_same_lang)
+
+        # Item 18: When example sentence has NO translation in target language (106 'face' only has TR translation for example 505, not DE=3)
+        word_missing_ex_tr = self.client.get("/kelime/106?hedef_dil_id=3").data.decode("utf-8")
+        self.assertIn("A warm smile lit up her face", word_missing_ex_tr)
+        self.assertNotIn("Eski dostlarını görünce", word_missing_ex_tr)
+        self.assertNotIn("example-trans", word_missing_ex_tr)
+
+        # 4. /giris: no adw-card wrapper
+        login_html = self.client.get("/giris").data.decode("utf-8")
+        self.assertNotIn('class="adw-card"', login_html)
+        self.assertIn("adw-entry-row", login_html)
+
+        # 5. /kategori/FINANS: clean section-header, no top category buttons, no language filter inside card
         cat_html = self.client.get("/kategori/FINANS").data.decode("utf-8")
         self.assertIn('<div class="section-header">', cat_html)
         self.assertNotIn("COGRAFYA", cat_html)
         self.assertIn("adw-boxed-list", cat_html)
 
-        # 5. Verify zero emojis and zero card-grid classes across all templates & JS
+        # 6. Verify zero emojis and zero card-grid classes across all templates & JS
         emoji_re = re.compile(
             "["
             "\U0001F300-\U0001FAFF"

@@ -2,7 +2,7 @@
    Çok Dilli Sözlük — Lightweight Vanilla JavaScript Module
    Features:
    1. Adwaita Light / Dark Theme persistence
-   2. Live Smart Search Autocomplete (A -> B source/target language + alt spellings)
+   2. GNOME Popovers (Header Language/User + Search A -> B Language Picker)
    3. Web Speech API Pronunciation for IPA / Word Detail & Flashcards
    4. Async Favorite Toggle, Notebook Modal Checklist, and Add-to-Flashcards
    5. Interactive 3D Spaced-Repetition Flashcard Study Engine
@@ -48,127 +48,123 @@
     }
 
     /* ------------------------------------------------------------------------
-       2. Live Search Autocomplete, A <-> B Swap, & Clear Button
+       2. GNOME Popover Auto-Close & Search A -> B Language Popover Controls
        ------------------------------------------------------------------------ */
-    document.querySelectorAll("[data-lang-swap]").forEach((swapBtn) => {
-        swapBtn.addEventListener("click", () => {
-            const form = swapBtn.closest("form");
-            if (!form) return;
-            const src = form.querySelector("[data-source-lang]");
-            const tgt = form.querySelector("[data-target-lang]");
-            if (!src || !tgt) return;
-            if (src.value) {
-                const prevSrc = src.value;
-                src.value = tgt.value;
-                tgt.value = prevSrc;
+    document.addEventListener("click", (ev) => {
+        document.querySelectorAll("details.adw-popover-wrap[open]").forEach((pop) => {
+            if (!pop.contains(ev.target)) {
+                pop.removeAttribute("open");
+            }
+        });
+    });
+
+    document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape") {
+            document.querySelectorAll("details.adw-popover-wrap[open]").forEach((pop) => {
+                pop.removeAttribute("open");
+            });
+        }
+    });
+
+    function syncPopoverSelection(role, newId, newLabel) {
+        const hiddenInput = document.querySelector(`[data-lang-input="${role}"]`);
+        const labelEl = document.querySelector(`[data-lang-label="${role}"]`);
+        const popWrap = document.querySelector(`[data-lang-popover="${role}"]`);
+        if (hiddenInput) hiddenInput.value = String(newId);
+        if (labelEl && newLabel) labelEl.textContent = newLabel;
+        if (popWrap) {
+            popWrap.querySelectorAll("[data-lang-option]").forEach((btn) => {
+                const isMatch = btn.getAttribute("data-lang-id") === String(newId);
+                btn.classList.toggle("is-selected", isMatch);
+                const check = btn.querySelector("[data-lang-check]");
+                if (check) check.style.visibility = isMatch ? "visible" : "hidden";
+            });
+            popWrap.removeAttribute("open");
+        }
+    }
+
+    function getLangLabel(role, id) {
+        const btn = document.querySelector(
+            `[data-lang-popover="${role}"] [data-lang-id="${id}"]`
+        );
+        return btn ? btn.getAttribute("data-lang-name") : "";
+    }
+
+    document.querySelectorAll("[data-lang-option]").forEach((optBtn) => {
+        optBtn.addEventListener("click", () => {
+            const role = optBtn.getAttribute("data-lang-role");
+            const chosenId = optBtn.getAttribute("data-lang-id");
+            const chosenName = optBtn.getAttribute("data-lang-name");
+            const otherRole = role === "source" ? "target" : "source";
+
+            const curSelfInput = document.querySelector(`[data-lang-input="${role}"]`);
+            const curOtherInput = document.querySelector(`[data-lang-input="${otherRole}"]`);
+            const prevSelfId = curSelfInput ? curSelfInput.value : "";
+
+            syncPopoverSelection(role, chosenId, chosenName);
+
+            // Prevent A -> A (e.g., Turkish -> Turkish): swap the other side if equal
+            if (curOtherInput && curOtherInput.value === String(chosenId)) {
+                const fallbackId = prevSelfId && prevSelfId !== String(chosenId) ? prevSelfId : (String(chosenId) === "1" ? "2" : "1");
+                syncPopoverSelection(otherRole, fallbackId, getLangLabel(otherRole, fallbackId));
+            }
+
+            const form = optBtn.closest("form");
+            if (form) {
                 const qInput = form.querySelector("[data-search-input]");
-                if (qInput && qInput.value.trim()) {
-                    form.submit();
+                if (
+                    window.location.pathname === "/ara" ||
+                    window.location.pathname.startsWith("/kelime/") ||
+                    (qInput && qInput.value.trim())
+                ) {
+                    if (window.location.pathname.startsWith("/kelime/") && role === "target") {
+                        const url = new URL(window.location.href);
+                        url.searchParams.set("hedef_dil_id", chosenId);
+                        window.location.href = url.toString();
+                    } else if (qInput && qInput.value.trim()) {
+                        form.submit();
+                    }
                 }
             }
         });
     });
 
+    document.querySelectorAll("[data-lang-swap]").forEach((swapBtn) => {
+        swapBtn.addEventListener("click", () => {
+            const form = swapBtn.closest("form");
+            if (!form) return;
+            const srcInput = form.querySelector('[data-lang-input="source"]');
+            const tgtInput = form.querySelector('[data-lang-input="target"]');
+            if (!srcInput || !tgtInput) return;
+
+            const oldSrc = srcInput.value;
+            const oldTgt = tgtInput.value;
+            syncPopoverSelection("source", oldTgt, getLangLabel("source", oldTgt));
+            syncPopoverSelection("target", oldSrc, getLangLabel("target", oldSrc));
+
+            const qInput = form.querySelector("[data-search-input]");
+            if (qInput && qInput.value.trim() && window.location.pathname === "/ara") {
+                form.submit();
+            }
+        });
+    });
+
+    // Clear button on search input (no autocomplete popup on typing)
     document.querySelectorAll("[data-search-widget]").forEach((widget) => {
-        const form = widget.closest("form");
         const input = widget.querySelector("[data-search-input]");
         const clearBtn = widget.querySelector("[data-search-clear]");
-        const dropdown = widget.querySelector("[data-autocomplete-box]");
-        const sourceSelect = form ? form.querySelector("[data-source-lang]") : null;
-        const targetSelect = form ? form.querySelector("[data-target-lang]") : null;
-
-        if (!input || !dropdown) return;
-
-        let debounceTimer = null;
+        if (!input || !clearBtn) return;
 
         function toggleClear() {
-            if (clearBtn) {
-                clearBtn.hidden = !input.value.trim();
-            }
+            clearBtn.hidden = !input.value.trim();
         }
         toggleClear();
 
-        if (clearBtn) {
-            clearBtn.addEventListener("click", () => {
-                input.value = "";
-                toggleClear();
-                dropdown.hidden = true;
-                input.focus();
-            });
-        }
-
-        async function runAutocomplete() {
-            const q = input.value.trim();
-            if (!q) {
-                dropdown.hidden = true;
-                dropdown.innerHTML = "";
-                return;
-            }
-            try {
-                const srcVal = sourceSelect && sourceSelect.value ? `&dil_id=${encodeURIComponent(sourceSelect.value)}` : "";
-                const tgtVal = targetSelect && targetSelect.value ? `&hedef_dil_id=${encodeURIComponent(targetSelect.value)}` : "";
-                const resp = await fetch(`/api/search/autocomplete?q=${encodeURIComponent(q)}${srcVal}${tgtVal}`);
-                const data = await resp.json();
-                if (!data.ok || !data.items || data.items.length === 0) {
-                    dropdown.hidden = true;
-                    dropdown.innerHTML = "";
-                    return;
-                }
-                const hedefQuery = data.hedef_dil_id ? `?hedef_dil_id=${encodeURIComponent(data.hedef_dil_id)}` : "";
-                dropdown.innerHTML = data.items
-                    .map((item) => {
-                        const altTag = item.eslesen_yazim
-                            ? `<span class="badge badge-amber">${escapeHtml(item.eslesen_yazim)}${item.eslesen_bolge ? " · " + escapeHtml(item.eslesen_bolge) : ""}</span>`
-                            : "";
-                        const posTag = item.ilk_tur_adi
-                            ? `<span class="badge">${escapeHtml(item.ilk_tur_adi)}</span>`
-                            : "";
-                        const trTag = item.hedef_ceviriler && item.hedef_ceviriler.length
-                            ? `<span class="badge badge-green">${escapeHtml(item.hedef_ceviriler.slice(0, 2).join(", "))}</span>`
-                            : "";
-                        return `
-                            <a class="autocomplete-item" href="/kelime/${encodeURIComponent(item.kelime_id)}${hedefQuery}">
-                                <div class="ac-word-line">
-                                    <span class="ac-word">${escapeHtml(item.kelime_metni)}</span>
-                                    ${item.okunus_ipa ? `<span class="badge badge-ipa">${escapeHtml(item.okunus_ipa)}</span>` : ""}
-                                    <span class="badge badge-blue">${escapeHtml(item.dil_adi)} (${escapeHtml(item.dil_kodu)})</span>
-                                    ${posTag}
-                                    ${altTag}
-                                    ${trTag}
-                                </div>
-                                <span class="ac-summary">${escapeHtml(item.ilk_anlam)}</span>
-                            </a>
-                        `;
-                    })
-                    .join("");
-                dropdown.hidden = false;
-            } catch (_) {
-                dropdown.hidden = true;
-            }
-        }
-
-        input.addEventListener("input", () => {
+        input.addEventListener("input", toggleClear);
+        clearBtn.addEventListener("click", () => {
+            input.value = "";
             toggleClear();
-            clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(runAutocomplete, 160);
-        });
-
-        if (targetSelect) {
-            targetSelect.addEventListener("change", () => {
-                if (input.value.trim()) {
-                    if (window.location.pathname === "/ara") {
-                        form.submit();
-                    } else {
-                        runAutocomplete();
-                    }
-                }
-            });
-        }
-
-        document.addEventListener("click", (ev) => {
-            if (!widget.contains(ev.target)) {
-                dropdown.hidden = true;
-            }
+            input.focus();
         });
     });
 

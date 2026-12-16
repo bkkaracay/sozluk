@@ -4,7 +4,7 @@
 {% block container_class %}container-narrow{% endblock %}
 
 {% block content %}
-<div class="section-header">
+<div class="section-header" style="margin-bottom:1.35rem;">
     <div>
         <h1 class="section-title">{{ t('nav_profile') }}</h1>
         <p class="section-subtitle">
@@ -14,123 +14,84 @@
     </div>
 </div>
 
-<!-- Personal Summary Boxed List (AdwPreferencesGroup) -->
-<section class="adw-pref-group">
-    <div class="adw-boxed-list">
-        <a class="adw-list-row" href="{{ url_for('workspace.dashboard', tab='favoriler') }}">
-            <div class="adw-row-main">
-                <span class="adw-row-title" style="font-size:0.97rem;">{{ t('favorites_tab') }}</span>
-            </div>
-            <div class="adw-row-suffix">
-                <span class="badge">{{ favorites_count }}</span>
-                <span class="adw-chevron" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                </span>
-            </div>
-        </a>
-        <a class="adw-list-row" href="{{ url_for('workspace.dashboard', tab='defterler') }}">
-            <div class="adw-row-main">
-                <span class="adw-row-title" style="font-size:0.97rem;">{{ t('notebooks_tab') }}</span>
-            </div>
-            <div class="adw-row-suffix">
-                <span class="badge">{{ notebooks_count }}</span>
-                <span class="adw-chevron" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                </span>
-            </div>
-        </a>
-        <a class="adw-list-row" href="{{ url_for('workspace.dashboard', tab='kartlar') }}">
-            <div class="adw-row-main">
-                <span class="adw-row-title" style="font-size:0.97rem;">{{ t('flashcards_tab') }}</span>
-            </div>
-            <div class="adw-row-suffix">
-                <span class="badge">{{ flashcard_stats.toplam_kart }}</span>
-                <span class="adw-chevron" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                </span>
-            </div>
-        </a>
-        <a class="adw-list-row" href="{{ url_for('workspace.dashboard', tab='oneriler') }}">
-            <div class="adw-row-main">
-                <span class="adw-row-title" style="font-size:0.97rem;">{{ t('suggestions_tab') }}</span>
-            </div>
-            <div class="adw-row-suffix">
-                <span class="badge">{{ suggestions_count }}</span>
-                <span class="adw-chevron" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                </span>
-            </div>
-        </a>
-    </div>
-</section>
-
-<!-- Profile & Preferred Interface Language Group -->
+<!-- Hesap Bilgileri (AdwPreferencesGroup + AdwEntryRow with inline Apply) -->
 <section class="adw-pref-group">
     <div class="section-header">
-        <h2 class="section-title">Hesap ve Dil Tercihleri</h2>
+        <h2 class="section-title">Hesap Bilgileri</h2>
     </div>
-    <div class="adw-card">
-        <form method="post" action="{{ url_for('auth.profile') }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <input type="hidden" name="form_action" value="profile">
+    <form method="post" action="{{ url_for('auth.profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="form_action" value="profile">
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label class="form-label">Kullanıcı Adı</label>
-                    <input type="text" name="kullanici_adi" class="form-control" value="{{ current_user.kullanici_adi }}" required>
+        <div class="adw-boxed-list">
+            <div class="adw-entry-row">
+                <div class="adw-entry-body">
+                    <label class="adw-entry-label" for="prof-username">Kullanıcı Adı</label>
+                    <input
+                        type="text"
+                        id="prof-username"
+                        name="kullanici_adi"
+                        class="adw-entry-input"
+                        value="{{ current_user.kullanici_adi }}"
+                        required
+                    >
                 </div>
-
-                <div class="form-group">
-                    <label class="form-label">E-posta Adresi</label>
-                    <input type="email" name="eposta" class="form-control" value="{{ current_user.eposta }}" required>
+                <button type="submit" class="adw-entry-apply-btn" title="Onayla" aria-label="Onayla">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>
+            </div>
+            <div class="adw-entry-row">
+                <div class="adw-entry-body">
+                    <label class="adw-entry-label" for="prof-email">E-posta Adresi</label>
+                    <input
+                        type="email"
+                        id="prof-email"
+                        name="eposta"
+                        class="adw-entry-input"
+                        value="{{ current_user.eposta }}"
+                        required
+                    >
                 </div>
+                <button type="submit" class="adw-entry-apply-btn" title="Onayla" aria-label="Onayla">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>
             </div>
-
-            <div class="form-group">
-                <label class="form-label">Varsayılan Arayüz Dili</label>
-                <select name="tercih_edilen_dil_id" class="form-control">
-                    {% for lang in languages %}
-                    <option value="{{ lang.dil_id }}" {% if lang.dil_id == current_user.tercih_edilen_dil_id %}selected{% endif %}>
-                        {{ lang.dil_adi }} ({{ lang.dil_kodu|upper }})
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
-        </form>
-    </div>
+        </div>
+    </form>
 </section>
 
-<!-- Password Update Group -->
+<!-- Şifre Güncelle (AdwPreferencesGroup + AdwEntryRow with inline Apply) -->
 <section class="adw-pref-group" style="margin-bottom:0;">
     <div class="section-header">
         <h2 class="section-title">Şifre Güncelle</h2>
     </div>
-    <div class="adw-card">
-        <form method="post" action="{{ url_for('auth.profile') }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <input type="hidden" name="form_action" value="password">
+    <form method="post" action="{{ url_for('auth.profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="form_action" value="password">
 
-            <div class="form-group">
-                <label class="form-label">Mevcut Şifre</label>
-                <input type="password" name="mevcut_sifre" class="form-control" required>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label class="form-label">Yeni Şifre</label>
-                    <input type="password" name="yeni_sifre" class="form-control" minlength="6" required>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Yeni Şifre (Tekrar)</label>
-                    <input type="password" name="yeni_sifre_tekrar" class="form-control" minlength="6" required>
+        <div class="adw-boxed-list">
+            <div class="adw-entry-row">
+                <div class="adw-entry-body">
+                    <label class="adw-entry-label" for="prof-cur-pass">Mevcut Şifre</label>
+                    <input type="password" id="prof-cur-pass" name="mevcut_sifre" class="adw-entry-input" required>
                 </div>
             </div>
-
-            <button type="submit" class="btn">Şifreyi Güncelle</button>
-        </form>
-    </div>
+            <div class="adw-entry-row">
+                <div class="adw-entry-body">
+                    <label class="adw-entry-label" for="prof-new-pass">Yeni Şifre</label>
+                    <input type="password" id="prof-new-pass" name="yeni_sifre" class="adw-entry-input" minlength="6" required>
+                </div>
+            </div>
+            <div class="adw-entry-row">
+                <div class="adw-entry-body">
+                    <label class="adw-entry-label" for="prof-new-pass2">Yeni Şifre (Tekrar)</label>
+                    <input type="password" id="prof-new-pass2" name="yeni_sifre_tekrar" class="adw-entry-input" minlength="6" required>
+                </div>
+                <button type="submit" class="adw-entry-apply-btn" title="Şifreyi Onayla" aria-label="Şifreyi Onayla">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>
+            </div>
+        </div>
+    </form>
 </section>
 {% endblock %}
